@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>QuickFolder — The Lightweight Desktop File Workspace for Creators &amp; AI Agents</title>
+  <meta name="description" content="Category folder bookmarks, split-view explorer, browse inside archives without extracting, local ONNX AI background removal, crisp pixelation, normal maps, FFmpeg video editing, and right-click AI Agents (17 MCP tools). Built with Tauri 2 + Rust.">
+  <link rel="canonical" href="https://zzamjak-cloud.github.io/quick-folder/en/">
+  <link rel="alternate" hreflang="ko" href="https://zzamjak-cloud.github.io/quick-folder/ko/">
+  <link rel="alternate" hreflang="en" href="https://zzamjak-cloud.github.io/quick-folder/en/">
+  <link rel="alternate" hreflang="x-default" href="https://zzamjak-cloud.github.io/quick-folder/">
+
+  <!-- Open Graph (LinkedIn / Facebook / Discord / Slack) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="QuickFolder">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:url" content="https://zzamjak-cloud.github.io/quick-folder/en/">
+  <meta property="og:title" content="QuickFolder — Beyond a File Explorer. Built for Creators &amp; AI Agents.">
+  <meta property="og:description" content="~4MB Rust native speed · Split view &amp; archive browsing · On-device AI background removal &amp; pixelation · Right-click Claude/Gemini AI Agents (17 MCP tools). Free &amp; Open Source for macOS &amp; Windows.">
+  <meta property="og:image" content="https://zzamjak-cloud.github.io/quick-folder/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="QuickFolder — Beyond a File Explorer. Built for Creators &amp; AI Agents.">
+
+  <!-- X (Twitter) Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="QuickFolder — Beyond a File Explorer. Built for Creators &amp; AI Agents.">
+  <meta name="twitter:description" content="~4MB Rust native speed · Split view &amp; archive browsing · On-device AI background removal &amp; pixelation · Right-click Claude/Gemini AI Agents (17 MCP tools). Free &amp; Open Source for macOS &amp; Windows.">
+  <meta name="twitter:image" content="https://zzamjak-cloud.github.io/quick-folder/assets/og-en.png">
+  <meta name="twitter:image:alt" content="QuickFolder — Beyond a File Explorer. Built for Creators &amp; AI Agents.">
+
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <!-- 웹폰트 (성능 최적화 preconnect) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    // 초기 FOUC 방지를 위한 저장 테마 즉시 적용
+    try {
+      var t = localStorage.getItem('qf-site-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"QuickFolder","operatingSystem":"macOS, Windows","applicationCategory":"UtilitiesApplication","softwareVersion":"1.27.90","license":"https://www.gnu.org/licenses/gpl-3.0.html","url":"https://zzamjak-cloud.github.io/quick-folder/en/","downloadUrl":"https://github.com/zzamjak-cloud/quick-folder/releases/latest","image":"https://zzamjak-cloud.github.io/quick-folder/assets/og-en.png","description":"Category folder bookmarks, split-view explorer, browse inside archives without extracting, local ONNX AI background removal, crisp pixelation, normal maps, FFmpeg video editing, and right-click AI Agents (17 MCP tools). Built with Tauri 2 + Rust.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top" aria-label="QuickFolder Home">
+        <img src="../assets/icon.png" alt="QuickFolder Logo" width="30" height="30">
+        <span>QuickFolder</span>
+        <span class="brand-badge" data-release-version>v1.27.90</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#ai-mcp">AI &amp; MCP</a></li>
+          <li><a href="#manual">Manual</a></li>
+          <li><a href="#compare">Compare</a></li>
+          <li><a href="#download">Download</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="navigation" aria-label="Language switcher">
+          <a href="../ko/">한국어</a>
+          <a href="./" aria-current="page">EN</a>
+        </div>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme" aria-pressed="false">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a class="btn btn-sm btn-primary" href="#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 히어로 섹션 -->
+    <section id="top" class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Latest v1.27.90 · Tauri 2 + Rust · Free &amp; Open Source for macOS &amp; Windows</span>
+        </div>
+
+        <h1>
+          Beyond a File Explorer. The Desktop Workspace for <span class="gradient-text">Creators &amp; AI</span>
+        </h1>
+
+        <p class="hero-subtitle">Organize folders by category, browse side-by-side in split view, and peek inside ZIP/7z/RAR archives without extracting. Plus local AI background removal, crisp pixelation, normal maps, FFmpeg editing, and right-click Claude Code &amp; Gemini CLI agents powered by 17 native Rust MCP tools.</p>
+
+        <div class="hero-cta">
+          <a class="btn btn-lg btn-dl btn-primary" data-dl-macos href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span class="btn-dl-text"><span>Download for macOS</span><small>universal .dmg</small></span>
+          </a>
+          <a class="btn btn-lg btn-dl btn-secondary" data-dl-windows href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span class="btn-dl-text"><span>Download for Windows</span><small>x64 setup .exe</small></span>
+          </a>
+          <a class="btn btn-lg btn-secondary" href="https://github.com/zzamjak-cloud/quick-folder" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            <span>Star on GitHub</span>
+          </a>
+        </div>
+
+        <div class="install-pill">
+          <span class="install-pill-label">macOS one-line install</span>
+          <code>curl -fsSL https://github.com/zzamjak-cloud/quick-folder/releases/latest/download/install.sh | sh</code>
+          <button type="button" class="copy-btn" data-copy="curl -fsSL https://github.com/zzamjak-cloud/quick-folder/releases/latest/download/install.sh | sh">Copy</button>
+        </div>
+
+        <div class="hero-stage">
+          <div class="hero-stage-inner">
+            <video
+              id="hero-video"
+              class="hero-video"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              width="1280"
+              height="800"
+              poster="../assets/hero-en.png"
+              aria-label="QuickFolder 16-second product showcase demo video"
+            >
+              <source src="../assets/quickfolder-demo-en.webm" type="video/webm">
+              <source src="../assets/quickfolder-demo-en.mp4" type="video/mp4">
+            </video>
+            <div class="stage-controls">
+              <button type="button" id="hero-play-toggle" class="stage-pill" aria-pressed="true">⏸ Pause</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-caption" role="group" aria-label="Demo chapters">
+          <button type="button" class="scene-chip" data-seek="0">01. Split View &amp; Archives</button>
+          <button type="button" class="scene-chip" data-seek="4">02. Right-Click AI Agent</button>
+          <button type="button" class="scene-chip" data-seek="8">03. AI Cutout &amp; Pixelate</button>
+          <button type="button" class="scene-chip" data-seek="12">04. Diff &amp; Normal Maps</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 통계 스트립 -->
+    <section class="stats-strip" aria-label="Key highlights">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card reveal">
+            <div class="stat-value">~4 MB</div>
+            <div class="stat-label">96% lighter than Electron, powered by Tauri 2 + Rust</div>
+          </div>
+          <div class="stat-card reveal">
+            <div class="stat-value">17 Tools</div>
+            <div class="stat-label">Native Rust MCP tools for Claude, Gemini, Cursor &amp; Codex</div>
+          </div>
+          <div class="stat-card reveal">
+            <div class="stat-value">11 Languages</div>
+            <div class="stat-label">Localized out of the box across 11 languages</div>
+          </div>
+          <div class="stat-card reveal">
+            <div class="stat-value">100% Local</div>
+            <div class="stat-label">Private on-device processing · GPL-3.0 Open Source</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 핵심 기능 4대 쇼케이스 -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Core Capabilities</span>
+          <h2>Finish every file, asset, and AI workflow in one native window</h2>
+          <p>Stop juggling five heavy apps. Browse, convert, compare, and automate directly inside your project folders.</p>
+        </div>
+
+        <div class="showcase-list">
+          <article id="explorer" class="showcase-row reveal">
+            <div class="showcase-copy">
+              <span class="feature-tag tag-blue">01 · Ultra-Fast Workspace</span>
+              <h3>Category Shortcuts, Dual Split View, and Zero-Extract Archive Browsing</h3>
+              <p>Group project folders into color-coded categories, pin critical tabs, and move files seamlessly across dual horizontal or vertical panes. Double-click any ZIP, 7z, RAR, or TAR archive to explore its contents in the opposite pane and drag out only the files you need.</p>
+              <ul class="bullet-list">
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Browse inside archives:</strong> Open ZIP, 7z, RAR, and nested archives like normal folders; drag files straight out</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Power file operations:</strong> 10-step Ctrl+Z undo stack, xxh3 duplicate finder, smart folder merge with conflict analysis</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>OS & Cloud ready:</strong> Drag files out to any external app, plus smart Google Drive offline sync & copy detection</span></li>
+              </ul>
+              <div class="chip-row">
+                <span class="mini-chip">Split View</span><span class="mini-chip">Pinned Tabs</span><span class="mini-chip">ZIP/7z/RAR Browse</span><span class="mini-chip">Ctrl+Z Undo</span><span class="mini-chip">Smart Merge</span>
+              </div>
+            </div>
+
+            <div class="showcase-media">
+              <div class="media-card" data-mode="gif" data-title="Split View &amp; Virtual Archive Browsing Demo">
+                <div class="media-toolbar">
+                  <div class="media-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="media-tabs" role="group" aria-label="View mode">
+                    <button type="button" class="media-tab" data-media-mode="gif" aria-pressed="true">Animated GIF</button>
+                    <button type="button" class="media-tab" data-media-mode="still" aria-pressed="false">Hi-Res Still</button>
+                  </div>
+                  <button type="button" class="zoom-btn">Zoom ⤢</button>
+                </div>
+                <div class="media-viewport">
+                  <img
+                    class="media-gif"
+                    src="../assets/demo-explorer-en.gif"
+                    alt="QuickFolder sidebar categories, dual split-pane explorer, and virtual ZIP archive browsing"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                  <img
+                    class="media-still"
+                    src="../assets/explorer-split-en.png"
+                    alt="QuickFolder sidebar categories, dual split-pane explorer, and virtual ZIP archive browsing"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article id="ai-agent" class="showcase-row reverse reveal">
+            <div class="showcase-copy">
+              <span class="feature-tag tag-purple">02 · AI Agent Integration (MCP)</span>
+              <h3>Right-Click Any Folder and Delegate Tasks to Your AI Agent</h3>
+              <p>Register QuickFolder’s bundled MCP server with one click—no manual JSON editing required. Right-click any folder or file and choose “Ask AI Agent” to stream live progress as Claude Code, Gemini CLI, or Codex CLI runs 17 high-speed Rust tools on your files.</p>
+              <ul class="bullet-list">
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Strict folder sandboxing:</strong> Rust enforces your <code>QF_MCP_ROOTS</code> allowlist and narrows right-click runs to that single folder</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Safety gates built in:</strong> Destructive operations require explicit <code>confirm</code>; permanent delete is never exposed (Trash only)</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Bundled batch CLI (<code>qf</code>):</strong> Run the exact same multi-core Rust pipelines in terminal scripts or CI</span></li>
+              </ul>
+              <div class="chip-row">
+                <span class="mini-chip">Claude Code</span><span class="mini-chip">Gemini CLI</span><span class="mini-chip">Cursor</span><span class="mini-chip">Claude Desktop</span><span class="mini-chip">Codex CLI</span>
+              </div>
+            </div>
+
+            <div class="showcase-media">
+              <div class="media-card" data-mode="gif" data-title="Right-Click AI Agent Streaming &amp; MCP Tools Demo">
+                <div class="media-toolbar">
+                  <div class="media-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="media-tabs" role="group" aria-label="View mode">
+                    <button type="button" class="media-tab" data-media-mode="gif" aria-pressed="true">Animated GIF</button>
+                    <button type="button" class="media-tab" data-media-mode="still" aria-pressed="false">Hi-Res Still</button>
+                  </div>
+                  <button type="button" class="zoom-btn">Zoom ⤢</button>
+                </div>
+                <div class="media-viewport">
+                  <img
+                    class="media-gif"
+                    src="../assets/demo-ai-agent-en.gif"
+                    alt="QuickFolder right-click Ask AI Agent modal streaming Claude Code MCP tool calls"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                  <img
+                    class="media-still"
+                    src="../assets/ai-agent-en.png"
+                    alt="QuickFolder right-click Ask AI Agent modal streaming Claude Code MCP tool calls"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article id="ai-studio" class="showcase-row reveal">
+            <div class="showcase-copy">
+              <span class="feature-tag tag-emerald">03 · Built-In AI Image, Pixel &amp; Media Studio</span>
+              <h3>On-Device AI Background Removal &amp; Phase-Aware Pixelation Engine</h3>
+              <p>Cut clean foregrounds from complex photos and illustrations locally using ONNX models (ISNet, ISNet Anime, BiRefNet), or snap blurry AI-generated art into razor-sharp pixel assets in 48ms with grid-phase detection, core-mode color sampling, and binary alpha edges.</p>
+              <ul class="bullet-list">
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Private AI cutouts (commercial-safe):</strong> Color decontamination & edge sliders update instantly from cached masks</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>WYSIWYG pixelation:</strong> 100% pixel-exact preview matches saved output with zero muddy anti-aliased halos</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>FFmpeg video, GIF & Rust PDF tools:</strong> Compress, trim, cut, concat videos, convert MP4↔GIF, and shrink PDFs natively</span></li>
+              </ul>
+              <div class="chip-row">
+                <span class="mini-chip">ONNX BiRefNet / ISNet</span><span class="mini-chip">Phase-Aware Pixelate</span><span class="mini-chip">FFmpeg Video/GIF</span><span class="mini-chip">Pure Rust PDF</span>
+              </div>
+            </div>
+
+            <div class="showcase-media">
+              <div class="media-card" data-mode="gif" data-title="AI Background Removal &amp; Pixelation Studio Demo">
+                <div class="media-toolbar">
+                  <div class="media-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="media-tabs" role="group" aria-label="View mode">
+                    <button type="button" class="media-tab" data-media-mode="gif" aria-pressed="true">Animated GIF</button>
+                    <button type="button" class="media-tab" data-media-mode="still" aria-pressed="false">Hi-Res Still</button>
+                  </div>
+                  <button type="button" class="zoom-btn">Zoom ⤢</button>
+                </div>
+                <div class="media-viewport">
+                  <img
+                    class="media-gif"
+                    src="../assets/demo-studio-en.gif"
+                    alt="QuickFolder built-in ONNX AI background removal and real-time pixelation preview"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                  <img
+                    class="media-still"
+                    src="../assets/ai-studio-en.png"
+                    alt="QuickFolder built-in ONNX AI background removal and real-time pixelation preview"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article id="preview-toolkit" class="showcase-row reverse reveal">
+            <div class="showcase-copy">
+              <span class="feature-tag tag-amber">04 · Universal Preview &amp; Game/Dev Toolkit</span>
+              <h3>Press Space for Instant Previews, Side-by-Side Diffs &amp; Normal Maps</h3>
+              <p>Inspect images, PSDs, videos, 3D models (.fbx/.obj), PDFs, HWP docs, fonts (.ttf/.otf), JSON trees, and syntax-highlighted code with a single tap of Space. Select any two text files for instant Git-free diffing, or pack sprite sheets and generate seamless normal maps.</p>
+              <ul class="bullet-list">
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Instant 2-file Diff viewer:</strong> Select two configs, scripts, or markdown files and press <code>Space</code> to compare line-by-line</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Indie game dev ready:</strong> Sprite sheet packer/unpacker plus seamless tiling Normal, Parallax & Occlusion maps (MapMaker)</span></li>
+                <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Docs, fonts & annotations:</strong> TipTap Markdown editor, image drawing annotations, font tester & merger</span></li>
+              </ul>
+              <div class="chip-row">
+                <span class="mini-chip">Space Quick Preview</span><span class="mini-chip">2-File Diff</span><span class="mini-chip">3D / PSD / HWP</span><span class="mini-chip">Sprite Sheet</span><span class="mini-chip">Normal Map</span>
+              </div>
+            </div>
+
+            <div class="showcase-media">
+              <div class="media-card" data-mode="gif" data-title="Side-by-Side Diff Viewer &amp; Seamless Normal Map Generator">
+                <div class="media-toolbar">
+                  <div class="media-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="media-tabs" role="group" aria-label="View mode">
+                    <button type="button" class="media-tab" data-media-mode="gif" aria-pressed="true">Animated GIF</button>
+                    <button type="button" class="media-tab" data-media-mode="still" aria-pressed="false">Hi-Res Still</button>
+                  </div>
+                  <button type="button" class="zoom-btn">Zoom ⤢</button>
+                </div>
+                <div class="media-viewport">
+                  <img
+                    class="media-gif"
+                    src="../assets/demo-preview-en.gif"
+                    alt="QuickFolder side-by-side text Diff viewer and MapMaker normal map live preview"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                  <img
+                    class="media-still"
+                    src="../assets/preview-toolkit-en.png"
+                    alt="QuickFolder side-by-side text Diff viewer and MapMaker normal map live preview"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                  >
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- MCP 17종 도구 상세 배너 -->
+        <div id="ai-mcp" class="mcp-banner reveal">
+          <div class="mcp-top">
+            <div>
+              <h3>17 Native Rust MCP Tools — Give Your AI Agent Real Local File Superpowers</h3>
+              <p>Both the stdio MCP server (qf-mcp) and standalone multi-core batch CLI (qf) ship inside the app. Pick your allowed folders and click Register once.</p>
+            </div>
+            <div class="client-badges" aria-label="Supported AI clients">
+              <span class="client-badge">⚡ Claude Code</span><span class="client-badge">⚡ Claude Desktop</span><span class="client-badge">⚡ Cursor</span><span class="client-badge">⚡ Gemini CLI</span><span class="client-badge">⚡ Codex CLI</span>
+            </div>
+          </div>
+
+          <div class="mcp-grid">
+            <div class="mcp-group">
+              <h4>🔍 Inspect &amp; Search (7)</h4>
+              <div class="mcp-tools">
+                <span class="mcp-tool">qf_info</span><span class="mcp-tool">qf_list_directory</span><span class="mcp-tool">qf_search_files</span><span class="mcp-tool">qf_find_duplicates</span><span class="mcp-tool">qf_image_info</span><span class="mcp-tool">qf_folder_size</span><span class="mcp-tool">qf_extract_text (HWP)</span>
+              </div>
+            </div>
+            <div class="mcp-group">
+              <h4>⚡ Generate &amp; Batch Process (6)</h4>
+              <div class="mcp-tools">
+                <span class="mcp-tool">qf_image_batch (AI BG / Pixel / Resize)</span><span class="mcp-tool">qf_maps (Normal / AO)</span><span class="mcp-tool">qf_sprite_sheet</span><span class="mcp-tool">qf_video (FFmpeg)</span><span class="mcp-tool">qf_pdf_compress</span><span class="mcp-tool">qf_archive</span>
+              </div>
+            </div>
+            <div class="mcp-group">
+              <h4>🛡️ Guarded Mutations (4)</h4>
+              <div class="mcp-tools">
+                <span class="mcp-tool">qf_file_ops (confirm)</span><span class="mcp-tool">qf_delete (Trash only)</span><span class="mcp-tool">qf_folder_merge (dry-run)</span><span class="mcp-tool">qf_restore_trash (root check)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cli-snippet">
+            <div class="cli-snippet-bar">
+              <span>Batch CLI (qf) — automate the exact same Rust core in CI or terminal</span>
+              <button type="button" class="copy-btn" data-copy="# Batch pixelate a whole asset folder on all CPU cores
+qf image pixelate ~/GameAssets --pixel-size 8 --max-colors 32 -r
+
+# Export duplicate scan report as JSON
+qf --json duplicates ~/Downloads
+
+# Register QuickFolder MCP for Claude Code with explicit root sandboxing
+qf mcp install --client claude-code --root ~/Pictures --root ~/Projects">Copy</button>
+            </div>
+            <pre role="region" aria-label="Batch CLI (qf) — automate the exact same Rust core in CI or terminal" tabindex="0"><code># Batch pixelate a whole asset folder on all CPU cores
+qf image pixelate ~/GameAssets --pixel-size 8 --max-colors 32 -r
+
+# Export duplicate scan report as JSON
+qf --json duplicates ~/Downloads
+
+# Register QuickFolder MCP for Claude Code with explicit root sandboxing
+qf mcp install --client claude-code --root ~/Pictures --root ~/Projects</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 벤토 그리드: 테마 스위처 + 단축키 + 디테일 -->
+    <section id="toolkit" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Built For Daily Craft</span>
+          <h2>Thoughtful details that save minutes every single hour</h2>
+          <p>Refined from real-world creative, indie game, and software engineering workflows.</p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card span-6 reveal">
+            <div class="bento-icon" aria-hidden="true">🎨</div>
+            <h3>10 Built-In Theme Presets + Custom Accent</h3>
+            <p>From native macOS &amp; Windows Light/Dark to Navy, Graphite, Forest, and Purple. Click a preset below to preview QuickFolder’s real theme palette.</p>
+            <div class="theme-swatches" role="group" aria-label="QuickFolder theme presets">
+              <button type="button" class="swatch-btn" data-preset="navy" aria-pressed="true">
+                <span class="swatch-dot" style="background:#3b82f6"></span>
+                <span>Navy</span>
+              </button>
+              <button type="button" class="swatch-btn" data-preset="graphite" aria-pressed="false">
+                <span class="swatch-dot" style="background:#22c55e"></span>
+                <span>Graphite</span>
+              </button>
+              <button type="button" class="swatch-btn" data-preset="slate" aria-pressed="false">
+                <span class="swatch-dot" style="background:#a855f7"></span>
+                <span>Slate</span>
+              </button>
+              <button type="button" class="swatch-btn" data-preset="purple" aria-pressed="false">
+                <span class="swatch-dot" style="background:#ec4899"></span>
+                <span>Purple</span>
+              </button>
+              <button type="button" class="swatch-btn" data-preset="forest" aria-pressed="false">
+                <span class="swatch-dot" style="background:#10b981"></span>
+                <span>Forest</span>
+              </button>
+              <button type="button" class="swatch-btn" data-preset="macos-dark" aria-pressed="false">
+                <span class="swatch-dot" style="background:#0a84ff"></span>
+                <span>macOS Dark</span>
+              </button>
+              <button type="button" class="swatch-btn" data-preset="macos-light" aria-pressed="false">
+                <span class="swatch-dot" style="background:#007aff"></span>
+                <span>macOS Light</span>
+              </button>
+            </div>
+            <div id="mini-theme-preview" class="mini-app-preview" aria-label="Live theme preview">
+              <div class="mini-sidebar">
+                <div class="mini-pill active">★ GameAssets</div>
+                <div class="mini-pill">📁 Renders</div>
+                <div class="mini-pill">📁 Releases</div>
+              </div>
+              <div class="mini-main">
+                <div class="mini-file">hero_cat.png</div><div class="mini-file">tile_norm.png</div><div class="mini-file">level_v2.zip</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card span-6 reveal">
+            <div class="bento-icon" aria-hidden="true">⌨️</div>
+            <h3>Keyboard-First Speed</h3>
+            <p>Navigate, multi-select, preview, pixelate, compress, and undo without ever reaching for the mouse.</p>
+            <div class="kbd-list">
+              <span class="kbd-item"><kbd>Space</kbd><span>Universal Preview / 2-File Diff</span></span>
+              <span class="kbd-item"><kbd>Ctrl+Z</kbd><span>10-Step Undo Stack</span></span>
+              <span class="kbd-item"><kbd>Ctrl+Shift+P</kbd><span>Pixelate / Compress Video</span></span>
+              <span class="kbd-item"><kbd>Ctrl+F</kbd><span>Instant Global Search</span></span>
+              <span class="kbd-item"><kbd>Ctrl+T / W</kbd><span>New / Close Tab</span></span>
+            </div>
+          </div>
+
+          <div class="bento-card reveal">
+            <div class="bento-icon" aria-hidden="true">☁️</div>
+            <h3>Smart Google Drive &amp; Cloud Handling</h3>
+            <p>Automatically switches cloud-to-local drags to safe copies and keeps thumbnails responsive even on un-synced cloud files.</p>
+          </div>
+          <div class="bento-card reveal">
+            <div class="bento-icon" aria-hidden="true">🖼️</div>
+            <h3>Cached Thumbnails &amp; Dual-Format Copy</h3>
+            <p>Instant disk-cached image, PSD &amp; video previews. Copying an image places both file reference and raw image data on your OS clipboard.</p>
+          </div>
+          <div class="bento-card reveal">
+            <div class="bento-icon" aria-hidden="true">🔄</div>
+            <h3>Signed Auto-Updates &amp; Terminal Presets</h3>
+            <p>In-app minisign-verified auto-updates, plus right-click presets to launch your favorite terminal or external editor on any folder.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 시작하기 & 사용 설명서 -->
+    <section id="manual" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Getting Started &amp; Manual</span>
+          <h2>Up and running in 1 minute — built-in quick manual</h2>
+          <p>Shortcuts use Cmd on macOS and Ctrl on Windows. Expand any section below for the complete workflow guide.</p>
+        </div>
+
+        <ol class="steps-grid reveal">
+          <li><h3>Install &amp; Launch</h3><p>On macOS, run the one-line curl installer for zero Gatekeeper prompts. On Windows, run the .exe installer and choose More info → Run anyway.</p></li>
+          <li><h3>Pin Your Folders</h3><p>Drag frequently used project folders from Finder/Explorer into color-coded sidebar categories.</p></li>
+          <li><h3>1-Click MCP Setup</h3><p>Open Settings → AI Agent Integration (MCP), pick your allowed root folders, and register Claude Code, Gemini CLI, or Cursor.</p></li>
+          <li><h3>Right-Click &amp; Space</h3><p>Right-click folders to Ask AI Agent, press Space to preview or diff two files, and hit Ctrl+Shift+P to pixelate or compress.</p></li>
+        </ol>
+
+        <div class="manual-grid reveal">
+          <details open>
+            <summary>Essential Keyboard Shortcuts (Cmd on macOS / Ctrl on Windows)</summary>
+            <div class="manual-body"><table class="keys-table"><tbody>
+            <tr><td><kbd>Space</kbd></td><td>Universal quick preview (select 2 text/code files for instant Diff)</td></tr>
+            <tr><td><kbd>Cmd/Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo delete & rename operations (up to 10 steps)</td></tr>
+            <tr><td><kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td>Pixelate image / Compress video</td></tr>
+            <tr><td><kbd>Cmd/Ctrl</kbd>+<kbd>F</kbd></td><td>Instant global file search (Spotlight-accelerated on macOS)</td></tr>
+            <tr><td><kbd>Cmd/Ctrl</kbd>+<kbd>T</kbd> / <kbd>W</kbd></td><td>New tab · Close tab (pinned tabs are close-protected)</td></tr>
+            <tr><td><kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td><td>Create new folder with inline rename</td></tr>
+            <tr><td><kbd>F2</kbd> / <kbd>Cmd/Ctrl</kbd>+<kbd>D</kbd></td><td>Inline batch rename · Duplicate selection</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Scroll</kbd></td><td>Smooth thumbnail zoom (40px – 240px)</td></tr>
+          </tbody></table></div>
+          </details>
+          <details>
+            <summary>Connecting AI Agents (MCP) &amp; Right-Click Requests</summary>
+            <div class="manual-body"><ol>
+            <li>Open <strong>Settings → AI Agent Integration (MCP)</strong>.</li>
+            <li>Add one or more allowed root directories (<code>QF_MCP_ROOTS</code>). Registration stays locked until at least one root is chosen.</li>
+            <li>Click <strong>Register</strong> next to Claude Code, Claude Desktop, Cursor, Gemini CLI, or Codex CLI. Existing configs are automatically backed up as <code>.qfbak</code>.</li>
+            <li>Right-click any folder or file inside your allowed roots and choose <strong>Ask AI Agent</strong>—scope narrows automatically to that single folder.</li>
+          </ol></div>
+          </details>
+          <details>
+            <summary>AI Background Removal &amp; Phase-Aware Pixelation Tips</summary>
+            <div class="manual-body"><ul>
+            <li><strong>Solid-background sprites & icons:</strong> Use <em>Color Key</em> mode for exact pixel-accurate transparency.</li>
+            <li><strong>Photos & complex illustrations:</strong> Switch to <em>AI (ONNX)</em> and choose ISNet General, ISNet Anime, or BiRefNet Lite. Mask caching makes decontaminate & edge sliders respond in milliseconds.</li>
+            <li><strong>Fixing blurry AI pixel art:</strong> Enable <em>Keep Original Size</em> in Pixelate to clean grid phase and semi-transparent outlines while preserving exact dimensions.</li>
+          </ul></div>
+          </details>
+          <details>
+            <summary>Zero-Extract Archive Browsing &amp; Smart Folder Merge</summary>
+            <div class="manual-body"><ul>
+            <li>Double-click <code>.zip</code>, <code>.7z</code>, <code>.rar</code>, or <code>.tar.*</code> archives to browse them in the opposite split pane without extracting.</li>
+            <li>Nested archives open inline in the same pane, and dragging files out materializes only what you select.</li>
+            <li>Smart Folder Merge previews conflicts before writing, keeping your data safe.</li>
+          </ul></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 비교 섹션 -->
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Why QuickFolder</span>
+          <h2>How QuickFolder compares to default explorers &amp; Electron apps</h2>
+          <p>Native Rust speed meets an all-in-one creator &amp; AI studio in a ~4MB footprint.</p>
+        </div>
+
+        <div class="compare-wrap reveal">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Capability</th><th>Default OS Explorer</th><th>Typical Electron App</th><th class="qf-col">QuickFolder (Tauri 2 + Rust)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Installer Size</td><td>Built-in</td><td>~100 MB+</td><td class="qf-col">~3.7 – 5 MB (96% smaller)</td>
+              </tr>
+              <tr>
+                <td>Split View · Pinned Tabs · Categories</td><td>Basic</td><td>Partial</td><td class="qf-col">Category DnD + Dual Split + Pinned Tabs</td>
+              </tr>
+              <tr>
+                <td>Browse Inside Archives</td><td>Extract first</td><td>Plugin needed</td><td class="qf-col">Browse ZIP/7z/RAR &amp; drag files straight out</td>
+              </tr>
+              <tr>
+                <td>AI Cutout · Pixelate · Video · Normal Map</td><td>Requires external apps</td><td>Not included</td><td class="qf-col">ONNX AI BG · Pixelate · MapMaker · FFmpeg built-in</td>
+              </tr>
+              <tr>
+                <td>AI Agent Integration (MCP)</td><td>None</td><td>None</td><td class="qf-col">Right-click AI Request + 17 MCP tools + Sandbox</td>
+              </tr>
+              <tr>
+                <td>Pricing &amp; License</td><td>OS-bound</td><td>Often paid subscription</td><td class="qf-col">100% Free &amp; Open Source (GPL-3.0)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 다운로드 & FAQ -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="download-box reveal">
+          <h2>Start using QuickFolder for free today</h2>
+          <p>Available for macOS (Apple Silicon &amp; Intel Universal) and Windows (x64). After the first install, future releases update automatically inside the app.</p>
+
+          <div class="download-cards">
+            <div class="dl-card" data-os="macos">
+              <div class="dl-card-head">
+                <h3> macOS (Universal)</h3>
+                <span class="brand-badge">One-Line Install Recommended</span>
+              </div>
+              <p class="dl-note">Paste one line in Terminal to install &amp; launch immediately with zero Gatekeeper prompts.</p>
+              <div class="dl-cmd">
+                <code>curl -fsSL https://github.com/zzamjak-cloud/quick-folder/releases/latest/download/install.sh | sh</code>
+                <button type="button" class="copy-btn" data-copy="curl -fsSL https://github.com/zzamjak-cloud/quick-folder/releases/latest/download/install.sh | sh">Copy</button>
+              </div>
+              <div class="dl-links">
+                <a class="btn btn-sm btn-primary" data-dl-macos href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">Download DMG</a>
+                <a class="btn btn-sm btn-secondary" href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">All Releases &amp; CLI (qf)</a>
+              </div>
+            </div>
+
+            <div class="dl-card" data-os="windows">
+              <div class="dl-card-head">
+                <h3>🪟 Windows (64-bit)</h3>
+                <span class="brand-badge">NSIS Installer</span>
+              </div>
+              <p class="dl-note">Run the lightweight .exe installer. If SmartScreen appears, click “More info → Run anyway”.</p>
+              <div class="dl-links">
+                <a class="btn btn-sm btn-primary" data-dl-windows href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">Download Windows (.exe)</a>
+                <a class="btn btn-sm btn-secondary" href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">All Releases &amp; CLI (qf)</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="share-strip">
+            <span>Love QuickFolder? Share it with your network:</span>
+            <a class="btn btn-sm btn-secondary" href="https://twitter.com/intent/tweet?text=Meet%20QuickFolder%20%E2%80%94%20a%20~4MB%20open-source%20Rust%20desktop%20workspace%20that%20combines%20dual%20split%20explorer%2C%20archive%20browsing%2C%20local%20AI%20background%20removal%2C%20crisp%20pixelation%2C%20normal%20maps%20%26%20right-click%20Claude%2FGemini%20AI%20Agents%20(17%20MCP%20tools).&url=https%3A%2F%2Fzzamjak-cloud.github.io%2Fquick-folder%2Fen%2F" target="_blank" rel="noopener noreferrer">𝕏 Share on X</a>
+            <a class="btn btn-sm btn-secondary" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fzzamjak-cloud.github.io%2Fquick-folder%2Fen%2F" target="_blank" rel="noopener noreferrer">in Share on LinkedIn</a>
+          </div>
+        </div>
+
+        <section class="faq-list reveal" aria-label="FAQ">
+          <details name="qf-faq" open>
+            <summary>Does AI background removal upload my images to the cloud?</summary>
+            <div class="faq-body">Never. Everything runs 100% locally on your machine via ONNX Runtime. On first use, QuickFolder downloads the runtime and your chosen commercial-safe open model (ISNet or BiRefNet) with strict sha256 verification—after that, it works completely offline.</div>
+          </details>
+          <details name="qf-faq">
+            <summary>How is AI Agent (MCP) access kept safe on my computer?</summary>
+            <div class="faq-body">Strict Rust-enforced sandboxing. Agents can only touch folders you explicitly add to <code>QF_MCP_ROOTS</code> (resolving symlinks and <code>..</code> traversal), and right-click requests narrow scope down to that single folder. Destructive actions require confirmation, and permanent deletion is never exposed.</div>
+          </details>
+          <details name="qf-faq">
+            <summary>Why does macOS or Windows show a security prompt on first install?</summary>
+            <div class="faq-body">QuickFolder is a free open-source project distributed without paid code-signing certificates. On macOS, our one-line <code>curl ... | sh</code> installer avoids Gatekeeper warnings cleanly. Once installed, all in-app auto-updates are cryptographically verified via minisign.</div>
+          </details>
+          <details name="qf-faq">
+            <summary>Can I use QuickFolder for commercial or studio work?</summary>
+            <div class="faq-body">Yes! QuickFolder is free and open source under GPL-3.0-only, and all bundled AI background removal models use permissive commercial-friendly licenses (Apache-2.0 / MIT).</div>
+          </details>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 zzamjak-cloud · GPL-3.0-only Open Source</div>
+      <div class="footer-links">
+        <a href="https://github.com/zzamjak-cloud/quick-folder" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/zzamjak-cloud/quick-folder/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/zzamjak-cloud/quick-folder/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://zzamjak-cloud.github.io/TerminalAssistance/" target="_blank" rel="noopener noreferrer">Terminal Assistance</a>
+        <a href="../ko/">한국어</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 네이티브 라이트박스 다이얼로그 -->
+  <dialog id="media-lightbox" class="lightbox" closedby="any">
+    <div class="lightbox-head">
+      <span id="lightbox-title" class="lightbox-title">Preview</span>
+      <form method="dialog">
+        <button type="submit" class="btn btn-sm btn-secondary">Close ✕</button>
+      </form>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" src="" alt="">
+    </div>
+  </dialog>
+
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>
