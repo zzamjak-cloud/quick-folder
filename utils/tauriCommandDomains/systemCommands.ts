@@ -1,5 +1,11 @@
 import { runCommand, runDirectCommand } from '../tauriCommandRunner.ts';
 
+function isMacPlatform(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  // WKWebView UA는 'Macintosh'를 포함한다. navigator.platform은 Node 등에서도 'MacIntel'을 돌려 쓰지 않는다.
+  return /Macintosh/.test(navigator.userAgent || '');
+}
+
 export const systemCommands = {
   copyPath(path: string) {
     return runDirectCommand<void>('copy_path', { path });
@@ -26,7 +32,15 @@ export const systemCommands = {
   readFilesFromClipboard() {
     return runDirectCommand<string[]>('read_files_from_clipboard');
   },
+  /**
+   * OS로 파일 drag-out을 시작한다.
+   * macOS는 자체 드래그 소스를 쓴다: 드래그 중 다른 앱 위에 머물면 그 앱을 올리고,
+   * 대상이 드롭을 거부해도(Dock 아이콘 등) 그 앱으로 파일을 연다. 그 외 플랫폼은 tauri-plugin-drag.
+   */
   startFileDrag(item: string[], image: string, onEvent: unknown) {
+    if (isMacPlatform()) {
+      return runDirectCommand<void>('start_native_file_drag', { paths: item, image, onEvent });
+    }
     return runDirectCommand<void>('plugin:drag|start_drag', { item, image, onEvent });
   },
   /**

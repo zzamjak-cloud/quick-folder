@@ -19,6 +19,7 @@ pub fn run() {
             open_folder,
             get_app_pid_under_cursor,
             activate_app_by_pid,
+            start_native_file_drag,
             open_terminal,
             run_terminal_command,
             open_sac_settings,

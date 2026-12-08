@@ -193,6 +193,24 @@ test('tauriCommands 도메인은 Rust command 이름과 인자를 한 경계로 
   ]);
 });
 
+test('macOS WebView에서는 파일 drag-out이 네이티브 드래그 소스 command로 간다', async () => {
+  const calls: { cmd: string; args: InvokeArgs }[] = [];
+  __setTauriInvokeForTest(createResolvedInvoke(calls) as TauriInvokeMock);
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15' },
+  });
+  try {
+    await systemCommands.startFileDrag(['/tmp/a.txt'], 'data:image/png;base64,AA==', { send: true });
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original);
+  }
+  assert.deepEqual(calls, [
+    { cmd: 'start_native_file_drag', args: { paths: ['/tmp/a.txt'], image: 'data:image/png;base64,AA==', onEvent: { send: true } } },
+  ]);
+});
+
 test('프론트엔드 준비 신호는 일반 레인이 막혀 있어도 즉시 전달된다', async () => {
   const mock = createDeferredInvoke();
   __setTauriInvokeForTest(mock.invoke as TauriInvokeMock);

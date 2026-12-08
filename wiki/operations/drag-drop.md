@@ -25,6 +25,19 @@
 - 압축 내부 경로는 드롭 타겟으로는 허용하지 않는다.
 - materialize 또는 OS drag 시작이 실패하면 `onError`를 통해 `FileExplorer` 오류 상태에 반영한다.
 
+### macOS 네이티브 드래그 소스 (`start_native_file_drag`)
+- 진입점은 `systemCommands.startFileDrag` 하나다(탐색기·임시 트레이 공용). macOS WebView(UA `Macintosh`)면 `start_native_file_drag`, 그 외는 `plugin:drag|start_drag`.
+- 구현: `src-tauri/src/modules/system_ops/native_drag.rs`. 세션 구성은 tauri-plugin-drag와 같고 두 가지를 더한다.
+  - 다른 앱 일반 창 위에 약 0.55초 머물면 그 앱을 전면으로 올린다.
+  - 대상이 드롭을 거부(operation 0)하고 Esc 취소가 아니면: 다른 앱 창 위 → 그 앱으로 `open -a`, Dock 위 → (손쉬운 사용 권한이 이미 있으면) Dock 아이템 앱, 없으면 드래그 중 전면이 바뀐 앱으로 연다. 자기 창·메뉴바·Finder는 대상에서 제외.
+- 작업 마스크는 **Copy만** 둔다. Generic/Move를 넣으면 Finder가 같은 볼륨 드롭을 이동으로 처리해 원본이 사라질 수 있다(회귀 주의).
+- ObjC 클래스명은 `QuickFolderNativeDragSource`. 플러그인의 `DragRsSource`와 같은 이름을 쓰면 메서드 없는 클래스를 받는다.
+- 이벤트 payload는 플러그인과 같은 `{ result: 'Dropped' | 'Cancel', cursorPos }`이며, 대체 열기에 성공하면 `Dropped`.
+- 좌표 판정은 `app_activation::macos::target_at_point`(Own / Other(pid) / Dock / Nothing).
+- Dock 소유 창은 **화면 전체 크기**(layer 20)라 창 목록으로 Dock을 판정하면 화면 전체가 Dock이 된다. Dock 영역은 `NSScreen` frame − visibleFrame(자동 숨김이면 Dock 방향 가장자리 80pt)으로 판정한다.
+- 활성 앱(frontmost)이 바뀐 것을 근거로 여는 Dock 대체 경로에서는, 창 위 hover로 세션이 직접 올린 앱을 제외한다(휴지통·빈칸에 떨어뜨렸을 때 엉뚱한 앱에서 열리는 것 방지).
+- 다른 앱 창 위에 머물면 앱을 올리는 동작은 앱이 바뀔 때마다 다시 된다(A→B→A).
+
 ### 탐색기 내부 폴더 드롭
 - 일반 파일 → 같은 볼륨이면 `move_items`, 볼륨이 다르면 `copy_items`
 - 압축 내부 파일 → 먼저 `materialize_archive_paths`, 이후 항상 `copy_items`

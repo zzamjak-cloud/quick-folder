@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { invoke, Channel } from '@tauri-apps/api/core';
 import { ArrowUpRight, GripVertical, Trash2, X } from 'lucide-react';
 import { getFileName } from '../utils/pathUtils';
+import { tauriCommands } from '../utils/tauriCommands';
 import { createFileDragImage, FileTypeIcon, iconColor } from './FileExplorer/fileUtils';
 import type { TranslationKey } from '../utils/i18n';
 
@@ -137,7 +138,7 @@ export default function TempFileTray({ paths, onRemove, onClear, onError, t }: T
       });
       const image = createFileDragImage(dragPaths, sourceElement);
 
-      invoke('plugin:drag|start_drag', { item: dragPaths, image, onEvent })
+      tauriCommands.startFileDrag(dragPaths, image, onEvent)
         .catch((err) => {
           console.error('트레이 OS 드래그 실패:', err);
           onError?.(t('tempTray.error.dragStartFailed'));

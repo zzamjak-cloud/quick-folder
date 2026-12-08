@@ -64,6 +64,11 @@ const CodePreviewModal = lazy(() => import('./CodePreviewModal'));
 
 Rust 호출은 `tauriCommands.*` 사용.
 
+### PdfPreviewModal 주의 (회귀 방지)
+- pdf.js `getDocument`에 `cMapUrl`·`standardFontDataUrl`·`wasmUrl`·`iccUrl`을 반드시 넘긴다. 데이터는 `vite.config.ts`의 `pdfjsAssetsPlugin`이 `pdfjs-assets/`로 제공(dev 미들웨어 + 빌드 emit). 빠지면 비임베드 한글 폰트(KSC-EUC-H 등, 도시가스 고지서류) PDF의 텍스트가 통째로 사라진다.
+- 캔버스는 `devicePixelRatio` 배율로 렌더링한다(Retina 흐림 방지).
+- 모달은 전체 화면이 아닌 창 형태(`resize: both`)다. 컨테이너 크기 변화는 ResizeObserver로 맞춤 재렌더.
+
 ## useModalStates.ts
 
 ### 위치

@@ -1,8 +1,47 @@
+import fs from 'fs';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import pkg from './package.json';
+
+// pdf.js가 런타임에 fetch하는 데이터(CMap·표준 폰트·wasm 디코더·ICC)를 `pdfjs-assets/`로 제공한다.
+// 비임베드 CJK 폰트(예: KSC-EUC-H 인코딩 한글 고지서)는 CMap이 없으면 글자가 전혀 그려지지 않는다.
+const PDFJS_ASSET_DIRS = ['cmaps', 'standard_fonts', 'wasm', 'iccs'];
+const PDFJS_ASSET_PREFIX = 'pdfjs-assets';
+
+function pdfjsAssetsPlugin(): Plugin {
+  const pdfjsRoot = path.resolve(__dirname, 'node_modules/pdfjs-dist');
+  return {
+    name: 'quickfolder-pdfjs-assets',
+    configureServer(server) {
+      server.middlewares.use(`/${PDFJS_ASSET_PREFIX}/`, (req, res, next) => {
+        const rel = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\/+/, '');
+        const [dir] = rel.split('/');
+        const filePath = path.resolve(pdfjsRoot, rel);
+        if (!PDFJS_ASSET_DIRS.includes(dir) || !filePath.startsWith(pdfjsRoot + path.sep) || !fs.existsSync(filePath)) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', filePath.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream');
+        fs.createReadStream(filePath).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const dir of PDFJS_ASSET_DIRS) {
+        const srcDir = path.join(pdfjsRoot, dir);
+        if (!fs.existsSync(srcDir)) continue;
+        for (const name of fs.readdirSync(srcDir)) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `${PDFJS_ASSET_PREFIX}/${dir}/${name}`,
+            source: fs.readFileSync(path.join(srcDir, name)),
+          });
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig({
   define: {
@@ -22,6 +61,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
+    pdfjsAssetsPlugin(),
   ],
   resolve: {
     alias: [

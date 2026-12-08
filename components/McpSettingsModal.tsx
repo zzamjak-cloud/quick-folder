@@ -28,6 +28,19 @@ function loadStoredRoots(): string[] {
   }
 }
 
+/** 설정 파일의 QF_MCP_ROOTS 값을 경로 목록으로 (Rust `env::join_paths` 구분자: Windows `;`, 그 외 `:`) */
+function splitRegisteredRoots(value: string): string[] {
+  const separator = value.includes(';') || /^[A-Za-z]:[\\/]/.test(value) ? ';' : ':';
+  return value.split(separator).filter(Boolean);
+}
+
+/** 등록된 클라이언트의 허용 폴더가 지금 목록과 다른지 */
+export function rootsDiffer(client: Pick<McpClientStatus, 'state' | 'registeredRoots'>, roots: string[]): boolean {
+  if (client.state === 'not_registered' || client.registeredRoots === null) return false;
+  const registered = new Set(splitRegisteredRoots(client.registeredRoots));
+  return registered.size !== new Set(roots).size || roots.some(root => !registered.has(root));
+}
+
 export function McpSettingsModal({ isOpen, onClose, t }: McpSettingsModalProps) {
   const [status, setStatus] = useState<McpSetupStatus | null>(null);
   const [roots, setRoots] = useState<string[]>(loadStoredRoots);
@@ -51,28 +64,53 @@ export function McpSettingsModal({ isOpen, onClose, t }: McpSettingsModalProps) 
     }
   }, [isOpen, refresh]);
 
-  const persistRoots = useCallback((next: string[]) => {
+  const persistRoots = useCallback(async (next: string[]) => {
     setRoots(next);
     try {
       localStorage.setItem(ROOTS_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // 저장 실패는 기능에 영향 없음 — 다음 실행 때 다시 고르면 된다
     }
-  }, []);
+
+    // 목록은 앱 안에만 저장되고 에이전트는 클라이언트 설정 파일의 QF_MCP_ROOTS만 본다.
+    // 이미 등록된 클라이언트는 바로 다시 써서, 폴더를 추가했는데 접근이 안 되는 상황을 막는다.
+    const registered = (status?.clients ?? []).filter(c => c.state !== 'not_registered');
+    if (registered.length === 0) return;
+    if (next.length === 0) {
+      setNotice({ kind: 'error', text: t('mcp.rootsEmptyKept') });
+      return;
+    }
+    setBusy('roots');
+    const failures: string[] = [];
+    for (const client of registered) {
+      try {
+        await mcpCommands.mcpRegister(client.id, next);
+      } catch (e) {
+        failures.push(`${client.label}: ${String(e)}`);
+      }
+    }
+    setBusy(null);
+    await refresh();
+    setNotice(
+      failures.length > 0
+        ? { kind: 'error', text: failures.join(' / ') }
+        : { kind: 'ok', text: t('mcp.rootsSynced') },
+    );
+  }, [status, refresh, t]);
 
   const addRoot = useCallback(async () => {
     try {
       const picked = await runDirectCommand<{ path: string; name: string } | null>('select_folder');
       if (!picked) return;
       if (roots.includes(picked.path)) return;
-      persistRoots([...roots, picked.path]);
+      await persistRoots([...roots, picked.path]);
     } catch (e) {
       setNotice({ kind: 'error', text: String(e) });
     }
   }, [roots, persistRoots]);
 
   const removeRoot = useCallback(
-    (path: string) => persistRoots(roots.filter(r => r !== path)),
+    (path: string) => void persistRoots(roots.filter(r => r !== path)),
     [roots, persistRoots],
   );
 
@@ -194,7 +232,8 @@ export function McpSettingsModal({ isOpen, onClose, t }: McpSettingsModalProps) 
           <ul className="space-y-1.5">
             {(status?.clients ?? []).map(client => {
               const registered = client.state !== 'not_registered';
-              const outdated = client.state === 'outdated';
+              const rootsMismatch = rootsDiffer(client, roots);
+              const outdated = client.state === 'outdated' || rootsMismatch;
               return (
                 <li
                   key={client.id}
@@ -209,7 +248,11 @@ export function McpSettingsModal({ isOpen, onClose, t }: McpSettingsModalProps) 
                       {outdated && <RefreshCw size={12} className="text-amber-400" />}
                     </div>
                     <div className="text-[11px] truncate text-[var(--qf-muted)]" title={client.configPath}>
-                      {outdated ? t('mcp.state.outdated') : client.configPath}
+                      {client.state === 'outdated'
+                        ? t('mcp.state.outdated')
+                        : rootsMismatch
+                          ? t('mcp.state.rootsMismatch')
+                          : client.configPath}
                     </div>
                   </div>
                   <Button
@@ -235,7 +278,7 @@ export function McpSettingsModal({ isOpen, onClose, t }: McpSettingsModalProps) 
                     variant="primary"
                     size="sm"
                     onClick={() => register(client)}
-                    disabled={!canRegister || busy === client.id}
+                    disabled={!canRegister || busy === client.id || busy === 'roots'}
                   >
                     {outdated
                       ? t('mcp.action.update')
