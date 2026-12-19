@@ -130,7 +130,7 @@ pub fn classify_file(name: &str) -> FileType {
     let ext = name.rsplit('.').next().unwrap_or("").to_lowercase();
     match ext.as_str() {
         "jpg" | "jpeg" | "png" | "gif" | "webp" | "bmp" | "svg" | "ico" | "icns" | "psd"
-        | "psb" => FileType::Image,
+        | "psb" | "tga" | "tif" | "tiff" | "exr" | "hdr" | "qoi" => FileType::Image,
         "mp4" | "mov" | "avi" | "mkv" | "webm" => FileType::Video,
         "pdf" | "doc" | "docx" | "xls" | "xlsx" | "ppt" | "pptx" | "txt" | "md" | "gslides"
         | "gdoc" | "gsheet" | "gmap" => FileType::Document,

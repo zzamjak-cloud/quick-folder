@@ -52,6 +52,13 @@ invoke<DuplicateFileGroup[]>('find_duplicate_files', { root: folderPath })
 - 그 외: `FileTypeIcon` 폴백
 - IntersectionObserver로 lazy 로드
 
+## 유사 이미지 모드
+- 모달 헤더의 `동일 파일 / 유사 이미지` 전환. 유사 모드는 `find_similar_images`를 호출하고 같은 `DuplicateGroup` 형태를 받는다.
+- 16×16 dHash(256비트), 해밍 거리 16 이하를 union-find로 묶는다. 대상 확장자는 `SIMILAR_IMAGE_EXTS`, 최대 5,000장.
+- 단색에 가까운 이미지는 해시가 비어(1인 비트 8개 미만) 제외한다 — 넣으면 서로 전부 일치한다.
+- 투명 영역의 숨은 RGB가 해시를 흔들지 않도록 밝기에 알파를 곱한다.
+- 그룹 안에서는 큰 파일(대개 원본)이 앞에 온다. `size`는 그룹 내 최대 크기.
+
 ## 새 기능 추가 시 주의
 - 결과 항목 클릭·삭제는 `index.tsx`의 `handleGlobalSearchSelect`, `handleDuplicateFileDelete`에 위임
 - `check_duplicate_items`는 **붙여넣기 시 이름 충돌**용 — 본 기능과 무관

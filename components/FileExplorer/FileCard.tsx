@@ -10,6 +10,7 @@ import { queuedInvokeLow, isTauriCommandCancelled } from './hooks/invokeQueue';
 import { thumbKey, getThumb, setThumb, deleteThumb, getPersistentThumbUrl, FIXED_GRID_THUMB_SIZE } from './hooks/thumbnailCache';
 import { isCloudPath, isSvgPath } from '../../utils/pathUtils';
 import FuzzyHighlightedName from './FuzzyHighlightedName';
+import GitStatusDot from './GitStatusDot';
 
 interface FileCardProps {
   entry: FileEntry;
@@ -86,7 +87,7 @@ export default memo(function FileCard({
   // 일시 실패(이름 변경 직후 경로 미존재 창 등) 자동 복구용 — 키당 1회만 지연 재시도
   const thumbnailErrorRetriedKeyRef = useRef<string | null>(null);
 
-  const isThumbnailImage = entry.file_type === 'image' && /\.(jpe?g|png|gif|webp|bmp|ico|icns)$/i.test(entry.name);
+  const isThumbnailImage = entry.file_type === 'image' && /\.(jpe?g|png|gif|webp|bmp|ico|icns|tga|tiff?|exr|hdr|qoi)$/i.test(entry.name);
 
   // 네이티브 아이콘 (공유 캐시 훅)
   const nativeIcon = useNativeIcon(entry, thumbnailSize, isVisible);
@@ -415,6 +416,7 @@ export default memo(function FileCard({
             </svg>
           </div>
         )}
+        <GitStatusDot path={entry.path} className="absolute bottom-0.5 right-0.5" />
         {tag && entry.is_dir && (
           <div
             className="absolute top-0.5 right-0.5 px-1 py-px rounded text-[8px] font-bold leading-tight truncate"

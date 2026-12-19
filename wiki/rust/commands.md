@@ -111,6 +111,8 @@ struct ExtractResult {
 | `get_recent_files` | `count: usize` | 최근 파일 목록 |
 | `search_files` | `root, query, max_results` | 파일명 검색 (재귀) |
 | `find_duplicate_files` | `root: String` | 내용 동일 파일 그룹 반환 (`Vec<DuplicateGroup>`, 재귀·xxh3) |
+| `find_similar_images` | `root: String` | 리사이즈·재압축본 포함 같은 그림 그룹 반환 (`Vec<DuplicateGroup>`, dHash 256비트) |
+| `get_git_status` | `dir: String` | 폴더의 Git 브랜치·직계 항목 상태 (`Option<GitDirStatus>`, 저장소 아니면 `null`) |
 
 ### `DuplicateGroup` (`find_duplicate_files` 반환)
 ```rust
@@ -200,3 +202,4 @@ struct DuplicateGroup {
 | `get_google_drive_file_id` | Google Drive 파일 ID |
 | `set_google_drive_offline` | 오프라인 설정 |
 | `extract_hwp_text` | HWP 텍스트 추출 |
+| `read_office_preview` | 스프레드시트(xlsx·xls·ods) 시트 표 / DOCX 본문 텍스트 (`OfficePreview`) |

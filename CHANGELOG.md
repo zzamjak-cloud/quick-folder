@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.27.92] - 2026-12-20
+
+### Added
+- Git 저장소 폴더에서 파일·폴더에 변경 상태 점 표시(수정 주황, 추가 초록, 미추적 파랑, 충돌 빨강), 하단 상태 표시줄에 현재 브랜치 표시
+- 게임 텍스처 포맷 TGA·TIFF·EXR·HDR·QOI 썸네일과 미리보기
+- glTF(.glb/.gltf) 3D 모델 미리보기
+- 중복 파일 찾기에 "유사 이미지" 모드 — 크기·포맷이 달라도 비슷한 그림을 묶어 보여준다
+- 폴더 용량 확인 창에 용량 상위 항목 트리맵
+- Windows: Excel(xlsx/xls/xlsm/xlsb/ods)·Word(docx) 문서 미리보기 — 시트 탭과 표, 본문 텍스트
+
+### Changed
+- PNG 압축 결과를 oxipng로 한 번 더 무손실 최적화해 용량을 더 줄인다
+
 ## [1.27.91] - 2026-12-08
 
 ### Added

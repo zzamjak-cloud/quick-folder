@@ -593,7 +593,36 @@ where
     }
 }
 
-const THUMBNAIL_IMAGE_EXTS: [&str; 8] = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "ico", "icns"];
+const THUMBNAIL_IMAGE_EXTS: [&str; 14] = [
+    "jpg", "jpeg", "png", "gif", "webp", "bmp", "ico", "icns", "tga", "tif", "tiff", "exr", "hdr",
+    "qoi",
+];
+
+// 디코딩된 이미지를 축소해 PNG로 인코딩한다.
+// EXR·HDR 같은 float 이미지는 PNG로 쓸 수 없고 선형 값이라, 감마 보정 후 8비트로 내린다.
+fn encode_thumbnail_png(img: &image::DynamicImage, size: u32) -> Result<Vec<u8>> {
+    // float는 축소 전에 8비트로 바꾼다 — `thumbnail`이 float 버퍼에서 값을 뭉개 뿌옇게 나온다
+    let thumb = match img {
+        image::DynamicImage::ImageRgb32F(_) | image::DynamicImage::ImageRgba32F(_) => {
+            let src = img.to_rgba32f();
+            let mut out = image::RgbaImage::new(src.width(), src.height());
+            for (dst, px) in out.pixels_mut().zip(src.pixels()) {
+                let tone = |v: f32| (v.clamp(0.0, 1.0).powf(1.0 / 2.2) * 255.0 + 0.5) as u8;
+                *dst = image::Rgba([
+                    tone(px[0]),
+                    tone(px[1]),
+                    tone(px[2]),
+                    (px[3].clamp(0.0, 1.0) * 255.0 + 0.5) as u8,
+                ]);
+            }
+            image::DynamicImage::ImageRgba8(out).thumbnail(size, size)
+        }
+        other => other.thumbnail(size, size),
+    };
+    let mut buf = vec![];
+    thumb.write_to(&mut std::io::Cursor::new(&mut buf), image::ImageFormat::Png)?;
+    Ok(buf)
+}
 
 // 이미지 → PNG 썸네일 바이트 생성 (ICO/ICNS 특수 처리 포함)
 fn generate_image_thumbnail_bytes(path: &str, ext: &str, size: u32) -> Result<Option<Vec<u8>>> {
@@ -664,10 +693,14 @@ fn generate_image_thumbnail_bytes(path: &str, ext: &str, size: u32) -> Result<Op
         return Ok(None);
     }
     let img = image::open(path)?;
-    let thumb = img.thumbnail(size, size);
-    let mut buf = vec![];
-    thumb.write_to(&mut std::io::Cursor::new(&mut buf), image::ImageFormat::Png)?;
-    Ok(Some(buf))
+    // WebView가 못 그리는 포맷은 이 결과가 미리보기(2048px)로도 쓰인다.
+    // 원본보다 키우면 흐려지고 해상도 표시도 틀어지므로 축소만 한다.
+    let size = if matches!(ext, "tga" | "tif" | "tiff" | "exr" | "hdr" | "qoi") {
+        size.min(img.width().max(img.height()))
+    } else {
+        size
+    };
+    Ok(Some(encode_thumbnail_png(&img, size)?))
 }
 
 fn generate_cloud_image_thumbnail_bytes(
@@ -701,13 +734,14 @@ fn generate_cloud_image_thumbnail_bytes(
     {
         let decoded = {
             let _permit = HeavyOpPermit::acquire();
-            image::load_from_memory(&data).ok().map(|img| {
-                let thumb = img.thumbnail(size, size);
-                let mut buf = Vec::new();
-                let _ =
-                    thumb.write_to(&mut std::io::Cursor::new(&mut buf), image::ImageFormat::Png);
-                buf
-            })
+            // TGA는 매직 바이트가 없어 내용 추측이 실패하므로 확장자로 다시 시도한다
+            image::load_from_memory(&data)
+                .ok()
+                .or_else(|| {
+                    let format = image::ImageFormat::from_extension(ext)?;
+                    image::load_from_memory_with_format(&data, format).ok()
+                })
+                .map(|img| encode_thumbnail_png(&img, size).unwrap_or_default())
         };
         if let Some(buf) = decoded {
             if !buf.is_empty() {
@@ -1431,6 +1465,49 @@ mod tests {
         let decoded = image::load_from_memory(&bytes.expect("thumbnail bytes")).unwrap();
 
         assert_eq!((decoded.width(), decoded.height()), (160, 60));
+        std::fs::remove_dir_all(root).ok();
+    }
+
+    #[test]
+    fn texture_formats_generate_png_thumbnails() {
+        let root = unique_test_dir("texture_formats");
+        std::fs::create_dir_all(&root).unwrap();
+
+        let tga = root.join("tex.tga");
+        image::RgbaImage::from_pixel(64, 32, image::Rgba([10, 200, 30, 255]))
+            .save(&tga)
+            .unwrap();
+        // float(EXR)은 PNG로 바로 쓸 수 없어 8비트 변환 경로를 탄다
+        let exr = root.join("tex.exr");
+        image::Rgb32FImage::from_pixel(64, 32, image::Rgb([0.5, 0.25, 2.0]))
+            .save(&exr)
+            .unwrap();
+
+        for (path, ext) in [(&tga, "tga"), (&exr, "exr")] {
+            let path_str = path.to_string_lossy();
+            let bytes = super::generate_image_thumbnail_bytes(&path_str, ext, 32)
+                .unwrap()
+                .expect("thumbnail bytes");
+            let decoded = image::load_from_memory(&bytes).unwrap();
+            assert_eq!((decoded.width(), decoded.height()), (32, 16), "{ext}");
+            // 색이 유지돼야 한다 (EXR 0.5/0.25/2.0 → 감마 후 186/136/255)
+            let px = decoded.to_rgba8().get_pixel(8, 8).0;
+            let expected = if ext == "exr" { [186, 136, 255, 255] } else { [10, 200, 30, 255] };
+            for c in 0..4 {
+                assert!((px[c] as i32 - expected[c] as i32).abs() <= 2, "{ext}: {px:?}");
+            }
+            // 미리보기용 큰 크기를 요청해도 원본(64x32)보다 커지지 않는다
+            let preview = super::generate_image_thumbnail_bytes(&path_str, ext, 2048)
+                .unwrap()
+                .expect("preview bytes");
+            let preview = image::load_from_memory(&preview).unwrap();
+            assert_eq!((preview.width(), preview.height()), (64, 32), "{ext}");
+            // 클라우드 경로는 메모리 디코딩이라 TGA는 확장자 폴백이 필요하다
+            let cloud = generate_cloud_image_thumbnail_bytes(&path_str, ext, 32)
+                .unwrap()
+                .expect("cloud thumbnail bytes");
+            assert!(image::load_from_memory(&cloud).is_ok(), "{ext}");
+        }
         std::fs::remove_dir_all(root).ok();
     }
 

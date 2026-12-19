@@ -1,4 +1,5 @@
 import { runCommand, runDirectCommand } from '../tauriCommandRunner.ts';
+import type { GitDirStatus } from '../gitStatusStore.ts';
 
 function isMacPlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -7,6 +8,10 @@ function isMacPlatform(): boolean {
 }
 
 export const systemCommands = {
+  getGitStatus(dir: string) {
+    // 큰 저장소에서는 수 초가 걸릴 수 있음 — 일반 레인 점유 방지
+    return runDirectCommand<GitDirStatus | null>('get_git_status', { dir });
+  },
   copyPath(path: string) {
     return runDirectCommand<void>('copy_path', { path });
   },

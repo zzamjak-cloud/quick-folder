@@ -27,6 +27,11 @@ export function isSvgPath(path: string): boolean {
   return /\.svg$/i.test(path);
 }
 
+/** WebView가 직접 못 그려 Rust가 PNG로 디코딩해야 하는 이미지(게임 텍스처 포맷) */
+export function isRustDecodedImagePath(path: string): boolean {
+  return /\.(tga|tiff?|exr|hdr|qoi)$/i.test(path);
+}
+
 /** 경로에서 부모 디렉토리 추출 */
 export function getParentDir(path: string): string {
   const sep = getPathSeparator(path);

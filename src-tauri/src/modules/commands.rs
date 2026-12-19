@@ -232,6 +232,13 @@ pub async fn extract_archive(
 }
 
 #[tauri::command]
+pub async fn read_office_preview(
+    path: String,
+) -> std::result::Result<OfficePreview, String> {
+    quickfolder_core::read_office_preview(path).await
+}
+
+#[tauri::command]
 pub async fn extract_hwp_text(
     path: String,
 ) -> std::result::Result<String, String> {
@@ -694,6 +701,20 @@ pub async fn find_duplicate_files(
     root: String,
 ) -> std::result::Result<Vec<DuplicateGroup>, String> {
     quickfolder_core::find_duplicate_files(root).await
+}
+
+#[tauri::command]
+pub async fn get_git_status(
+    dir: String,
+) -> std::result::Result<Option<GitDirStatus>, String> {
+    quickfolder_core::get_git_status(dir).await
+}
+
+#[tauri::command]
+pub async fn find_similar_images(
+    root: String,
+) -> std::result::Result<Vec<DuplicateGroup>, String> {
+    quickfolder_core::find_similar_images(root).await
 }
 
 #[tauri::command]

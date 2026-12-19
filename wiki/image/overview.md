@@ -4,7 +4,7 @@
 `src-tauri/src/modules/image_ops.rs`
 
 ## 지원 입력 형식
-`image` crate: JPEG, PNG, GIF, WebP, BMP, ICO  
+`image` crate: JPEG, PNG, GIF, WebP, BMP, ICO, TGA, TIFF, EXR, HDR, QOI  
 `psd` crate: PSD (Adobe Photoshop)
 
 ## 기능별 Rust 명령
@@ -213,3 +213,13 @@ Space/Enter → usePreview.ts → PreviewModals.tsx
   ├── ImageCropOverlay.tsx
   └── DrawingCanvas.tsx
 ```
+
+## 게임 텍스처 포맷 (TGA·TIFF·EXR·HDR·QOI)
+- WebView가 직접 못 그리므로 그리드는 Rust 썸네일, 미리보기는 `get_file_thumbnail`(2048px PNG)을 쓴다. 판별은 `utils/pathUtils.ts::isRustDecodedImagePath`.
+- 확장자 목록은 **세 곳이 같아야 한다**: `types.rs::classify_file`, `thumbnail.rs::THUMBNAIL_IMAGE_EXTS`, 프론트(`FileCard`의 `isThumbnailImage`·`useNativeIcon`의 `THUMBNAIL_IMAGE_EXTS`).
+- EXR·HDR은 float라 PNG로 바로 못 쓴다 → `encode_thumbnail_png`가 감마 보정 후 8비트로 내린다(톤 매핑 없음, 1.0 초과는 잘림).
+- TGA는 매직 바이트가 없어 메모리 디코딩(클라우드 경로)은 확장자 폴백이 필요하다.
+- DDS는 `image` crate가 지원하지 않아 미지원.
+
+## PNG 압축은 무손실
+`encode_compressed_image`의 PNG 경로는 RGBA8 재인코딩 뒤 `oxipng`(low/medium/high = preset 1/2/3)으로 색상 타입·비트 심도를 줄인다. 픽셀은 바뀌지 않는다.

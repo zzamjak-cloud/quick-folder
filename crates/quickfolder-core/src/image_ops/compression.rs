@@ -138,6 +138,18 @@ fn encode_compressed_image(
         };
         let enc = PngEncoder::new_with_quality(&mut bytes, compression, filter);
         enc.write_image(&rgba, w, h, image::ExtendedColorType::Rgba8)?;
+        // RGBA8 재인코딩만으로는 팔레트·그레이스케일 PNG가 오히려 커진다.
+        // oxipng이 픽셀을 바꾸지 않고 색상 타입·비트 심도·필터를 다시 골라 줄인다.
+        let level = match quality {
+            "low" => 1,
+            "high" => 3,
+            _ => 2,
+        };
+        if let Ok(optimized) =
+            oxipng::optimize_from_memory(&bytes, &oxipng::Options::from_preset(level))
+        {
+            bytes = optimized;
+        }
         Ok((bytes, "image/png", "png"))
     }
 }
@@ -230,4 +242,30 @@ pub async fn resize_image(
     })
     .await
     .map_err(|e| AppError::Internal(format!("이미지 크기조정 실패: {}", e)))?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn png_compression_is_lossless_and_shrinks_low_color_images() {
+        let dir = std::env::temp_dir().join(format!("qf_png_opt_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("icon.png");
+        // 색이 4개뿐인 이미지 — RGBA8로 두면 낭비가 크다
+        let source = image::RgbaImage::from_fn(256, 256, |x, y| {
+            let v = (((x / 32) + (y / 32)) % 4 * 80) as u8;
+            image::Rgba([v, v, v, 255])
+        });
+        source.save(&path).unwrap();
+        let plain_size = std::fs::metadata(&path).unwrap().len() as usize;
+
+        let (bytes, mime, ext) = encode_compressed_image(&path.to_string_lossy(), "medium").unwrap();
+        assert_eq!((mime, ext), ("image/png", "png"));
+        assert!(bytes.len() < plain_size, "{} >= {}", bytes.len(), plain_size);
+        let decoded = image::load_from_memory(&bytes).unwrap().to_rgba8();
+        assert_eq!(decoded.as_raw(), source.as_raw());
+        std::fs::remove_dir_all(dir).ok();
+    }
 }

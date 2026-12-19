@@ -309,6 +309,7 @@ export default function ExplorerContent({
             entries={displayEntries}
             selectedPaths={selectedPaths}
             themeVars={themeVars}
+            currentPath={currentPath}
           />
         </>
       ) : (

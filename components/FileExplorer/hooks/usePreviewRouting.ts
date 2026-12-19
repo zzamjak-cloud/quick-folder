@@ -91,12 +91,16 @@ export function usePreviewRouting({
     } else if (isMd) {
       if (!preview.previewMdPath) preview.closeAllPreviews();
       preview.handlePreviewMd(entry.path);
-    } else if (/\.(fbx|obj)$/i.test(entry.name)) {
+    } else if (/\.(fbx|obj|glb|gltf)$/i.test(entry.name)) {
       preview.closeAllPreviews();
       preview.setModelPreviewPath(entry.path);
     } else if (/\.(hwp|hwpx)$/i.test(entry.name)) {
       if (!preview.hwpPreviewPath) preview.closeAllPreviews();
       preview.setHwpPreviewPath(entry.path);
+    } else if (!isMac && /\.(docx|xlsx|xlsm|xlsb|xls|ods)$/i.test(entry.name)) {
+      // macOS는 아래 Quick Look이 서식까지 보여주므로 Windows에서만 자체 미리보기를 쓴다
+      if (!preview.officePreviewPath) preview.closeAllPreviews();
+      preview.setOfficePreviewPath(entry.path);
     } else if (codePreviewExts.has(ext)) {
       preview.closeAllPreviews();
       preview.setCodePreviewPath(entry.path);

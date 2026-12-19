@@ -181,7 +181,9 @@ await queuedInvoke('get_thumbnail', { path, size });
 | 크레이트 | 용도 |
 |---------|------|
 | `tauri` v2.10 | 앱 프레임워크 |
-| `image` 0.25 | 이미지 처리 (jpg, png, gif, webp, bmp, ico) |
+| `image` 0.25 | 이미지 처리 (jpg, png, gif, webp, bmp, ico, tga, tiff, exr, hdr, qoi) |
+| `oxipng` 10 | PNG 무손실 최적화 (`compress_image`의 PNG 경로) |
+| `calamine` 0.40 | 스프레드시트 미리보기 (`office_ops.rs`) |
 | `lopdf` 0.36 | PDF 파싱·재저장 (compress_pdf 자체 구현) |
 | `psd` 0.3 | Photoshop 파일 |
 | `ffmpeg-sidecar` 2.0 | 비디오 처리 |

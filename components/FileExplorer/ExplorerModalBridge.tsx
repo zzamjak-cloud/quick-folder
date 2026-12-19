@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Folder, HardDrive, Loader2, X } from 'lucide-react';
 import type { FileEntry } from '../../types';
 import type { ContextMenuSection, ThemeVars } from './types';
@@ -12,6 +12,7 @@ import type { TranslationKey } from '../../utils/i18n';
 import ContextMenu from './ContextMenu';
 import FileExplorerModalLayer from './FileExplorerModalLayer';
 import { useEscapeKey } from './hooks/useEscapeKey';
+import { layoutTreemap } from '../../utils/treemapLayout';
 
 type ModalState = ReturnType<typeof useModalStates>;
 type FolderSizeChild = NonNullable<FolderSizeDialogState['children']>[number];
@@ -526,6 +527,7 @@ function FolderSizeInfoDialog({ dialog, themeVars, t, onChildOpen, onClose }: {
                 </div>
                 {dialog.children && dialog.children.length > 0 ? (
                   <div className="max-h-[52vh] overflow-y-auto pr-1 space-y-2">
+                    <FolderSizeTreemap items={dialog.children} themeVars={themeVars} onOpen={onChildOpen} />
                     {dialog.children.map(child => (
                       <FolderSizeChildRow
                         key={child.path}
@@ -562,6 +564,55 @@ function FolderSizeInfoDialog({ dialog, themeVars, t, onChildOpen, onClose }: {
         </div>
       </div>
     </div>
+  );
+}
+
+const TREEMAP_WIDTH = 640;
+const TREEMAP_HEIGHT = 150;
+
+// 하위 항목의 용량 비중을 면적으로 보여준다. 칸을 누르면 아래 목록의 행과 같은 동작을 한다.
+function FolderSizeTreemap({ items, themeVars, onOpen }: {
+  items: FolderSizeChild[];
+  themeVars: ThemeVars | null;
+  onOpen: (child: FolderSizeChild) => void;
+}) {
+  const rects = useMemo(
+    () => layoutTreemap(items.map(item => item.bytes), TREEMAP_WIDTH, TREEMAP_HEIGHT),
+    [items],
+  );
+  if (rects.length < 2) return null;
+  const accentColor = themeVars?.accent ?? '#3b82f6';
+
+  return (
+    <svg
+      viewBox={`0 0 ${TREEMAP_WIDTH} ${TREEMAP_HEIGHT}`}
+      className="w-full rounded-md"
+      style={{ backgroundColor: themeVars?.surface ?? '#111827', display: 'block' }}
+      data-folder-size-treemap="true"
+    >
+      {rects.map((rect, order) => {
+        const item = items[rect.index];
+        return (
+          <g key={item.path} onClick={() => onOpen(item)} style={{ cursor: 'pointer' }}>
+            <title>{`${item.name} · ${item.bytesText}`}</title>
+            <rect
+              x={rect.x + 0.5}
+              y={rect.y + 0.5}
+              width={Math.max(0, rect.width - 1)}
+              height={Math.max(0, rect.height - 1)}
+              rx={2}
+              fill={accentColor}
+              fillOpacity={Math.max(0.18, 0.75 - order * 0.07)}
+            />
+            {rect.width > 56 && rect.height > 18 && (
+              <text x={rect.x + 5} y={rect.y + 13} fontSize={10} fill="#fff" style={{ pointerEvents: 'none' }}>
+                {item.name.length > rect.width / 7 ? `${item.name.slice(0, Math.max(1, Math.floor(rect.width / 7) - 1))}…` : item.name}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 

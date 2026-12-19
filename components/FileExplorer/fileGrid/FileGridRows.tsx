@@ -12,6 +12,7 @@ import {
   iconColor,
 } from '../fileUtils';
 import FuzzyHighlightedName from '../FuzzyHighlightedName';
+import GitStatusDot from '../GitStatusDot';
 import { useNativeIcon } from '../hooks/useNativeIcon';
 import { useRenameInput } from '../hooks/useRenameInput';
 
@@ -135,6 +136,7 @@ export const ListRow = memo(function ListRow({
           {entry.name}
         </span>
       )}
+      <GitStatusDot path={entry.path} />
     </div>
   );
 });
@@ -246,6 +248,7 @@ export const DetailsRow = memo(function DetailsRow({
           ) : (
             <span className="truncate text-xs" style={{ color: themeVars?.text }}>{entry.name}</span>
           )}
+          <GitStatusDot path={entry.path} />
         </div>
       </td>
       <td className="px-3 py-1 text-xs" style={{ color: themeVars?.muted }}>{fmtDate(entry.modified)}</td>

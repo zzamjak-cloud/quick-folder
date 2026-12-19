@@ -95,7 +95,8 @@ export default function FileExplorerModalLayer({
     preview.previewTextPath ||
     preview.previewJsonPath ||
     preview.previewMdPath ||
-    preview.hwpPreviewPath
+    preview.hwpPreviewPath ||
+    preview.officePreviewPath
   );
 
   return (

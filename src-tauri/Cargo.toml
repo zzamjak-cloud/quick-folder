@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "1.27.91"
+version = "1.27.92"
 description = "A Tauri App"
 authors = ["zzamjak-cloud"]
 license = "GPL-3.0-only"
@@ -35,7 +35,7 @@ tauri-plugin-clipboard-manager = "2"
 tauri-plugin-dialog = "2.6"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
-image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp", "ico"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp", "ico", "tga", "tiff", "exr", "hdr", "qoi"] }
 base64 = "0.22"
 trash = "5"
 psd = "0.3"

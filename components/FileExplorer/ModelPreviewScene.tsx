@@ -28,6 +28,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createModelUrlModifier, getDirName } from './modelPreviewPaths';
 
 export interface ModelPreviewSceneHandle {
@@ -87,6 +88,15 @@ async function parseObj(
   return group;
 }
 
+async function parseGltf(
+  buffer: ArrayBuffer,
+  resourcePath: string,
+  manager: LoadingManager,
+): Promise<Group> {
+  const gltf = await new GLTFLoader(manager).parseAsync(buffer, resourcePath);
+  return gltf.scene;
+}
+
 function applyWireframe(scene: Scene, wireframe: boolean) {
   scene.traverse((obj) => {
     if (!(obj instanceof Mesh)) return;
@@ -100,7 +110,8 @@ function applyWireframe(scene: Scene, wireframe: boolean) {
 const ModelPreviewScene = forwardRef<ModelPreviewSceneHandle, ModelPreviewSceneProps>(
   function ModelPreviewScene({ path, accentColor, mutedColor, wireframe }, ref) {
     const isObjModel = /\.obj$/i.test(path);
-    const modelLabel = isObjModel ? 'OBJ' : 'FBX';
+    const isGltfModel = /\.(glb|gltf)$/i.test(path);
+    const modelLabel = isObjModel ? 'OBJ' : isGltfModel ? 'glTF' : 'FBX';
     const containerRef = useRef<HTMLDivElement>(null);
     const rendererRef = useRef<WebGLRenderer | null>(null);
     const sceneRef = useRef<Scene | null>(null);
@@ -191,7 +202,10 @@ const ModelPreviewScene = forwardRef<ModelPreviewSceneHandle, ModelPreviewSceneP
         scene.add(gridHelper);
 
         const loadingManager = new LoadingManager();
-        loadingManager.setURLModifier(createModelUrlModifier(path, convertFileSrc));
+        // glTF는 리소스 경로를 파일 기준 상대 URI로 정확히 적으므로 FBX용 텍스처 폴백을 쓰지 않는다
+        if (!isGltfModel) {
+          loadingManager.setURLModifier(createModelUrlModifier(path, convertFileSrc));
+        }
         loadingManager.onError = (url) => {
           console.warn('텍스처 로드 실패 (무시):', url);
         };
@@ -207,7 +221,9 @@ const ModelPreviewScene = forwardRef<ModelPreviewSceneHandle, ModelPreviewSceneP
 
             const model = isObjModel
               ? await parseObj(await response.text(), resourcePath, loadingManager)
-              : parseFbx(await response.arrayBuffer(), resourcePath, loadingManager);
+              : isGltfModel
+                ? await parseGltf(await response.arrayBuffer(), resourcePath, loadingManager)
+                : parseFbx(await response.arrayBuffer(), resourcePath, loadingManager);
             if (disposed) return;
 
             const box = new Box3().setFromObject(model);

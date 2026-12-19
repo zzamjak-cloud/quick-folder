@@ -47,6 +47,7 @@ import { usePreviewAutoRefresh, usePreviewPrewarm, usePreviewRouting } from './h
 import { deleteThumbsForPaths } from './hooks/thumbnailCache';
 import { tauriCommands } from '../../utils/tauriCommands';
 import { RECENT_PATH, SYSTEM_ROOT_PATH } from './constants';
+import { useGitStatusLoader } from './hooks/useGitStatusLoader';
 import { sortEntries } from './entrySorting';
 import {
   readJsonStorage,
@@ -806,6 +807,8 @@ export default function FileExplorer({
       }
     }
   }, [entries]);
+
+  useGitStatusLoader(currentPath, entries);
 
   // --- 창 포커스 시 변경 감지 후 조건부 새로고침 ---
   // 파일이 변경되지 않았으면 리렌더링 하지 않아 깜빡임 방지

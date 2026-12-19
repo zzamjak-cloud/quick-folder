@@ -46,6 +46,8 @@ function createPreview(overrides: Partial<PreviewState> = {}): PreviewState {
     setModelPreviewPath: vi.fn(),
     hwpPreviewPath: null,
     setHwpPreviewPath: vi.fn(),
+    officePreviewPath: null,
+    setOfficePreviewPath: vi.fn(),
     closeAllPreviews: vi.fn(),
     isAnyPreviewOpen: true,
     ...overrides,

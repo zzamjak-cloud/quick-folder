@@ -257,13 +257,15 @@ export default function DuplicateFilesModal({
   const [error, setError] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; entry: FileEntry } | null>(null);
   const requestIdRef = useRef(0);
+  // exact: 내용이 동일한 파일, similar: 리사이즈·재압축본까지 포함한 같은 그림
+  const [mode, setMode] = useState<'exact' | 'similar'>('exact');
 
   const scanDuplicates = useCallback(async () => {
     const reqId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await invoke<unknown>('find_duplicate_files', { root: rootPath });
+      const res = await invoke<unknown>(mode === 'similar' ? 'find_similar_images' : 'find_duplicate_files', { root: rootPath });
       if (reqId !== requestIdRef.current) return;
       setGroups(normalizeDuplicateGroups(res));
     } catch (e) {
@@ -273,7 +275,7 @@ export default function DuplicateFilesModal({
     } finally {
       if (reqId === requestIdRef.current) setLoading(false);
     }
-  }, [rootPath]);
+  }, [rootPath, mode]);
 
   useEscapeKey(onClose);
 
@@ -338,6 +340,21 @@ export default function DuplicateFilesModal({
               <div className="text-sm font-medium truncate" style={{ color: textColor }}>{t('duplicateFinder.title')}</div>
               <div className="text-[10px] truncate" style={{ color: mutedColor }} title={rootPath}>{rootPath}</div>
             </div>
+            <div className="flex rounded overflow-hidden text-[10px]" style={{ border: `1px solid ${borderColor}` }}>
+              {(['exact', 'similar'] as const).map(m => (
+                <button
+                  key={m}
+                  className="px-2 py-1"
+                  style={{
+                    color: mode === m ? textColor : mutedColor,
+                    backgroundColor: mode === m ? borderColor : 'transparent',
+                  }}
+                  onClick={() => setMode(m)}
+                >
+                  {t(m === 'exact' ? 'duplicateFinder.modeExact' : 'duplicateFinder.modeSimilar')}
+                </button>
+              ))}
+            </div>
             {loading && <Loader2 size={16} className="animate-spin" style={{ color: mutedColor }} />}
             <button className="p-1 hover:opacity-70" style={{ color: mutedColor }} onClick={onClose}>
               <X size={16} />
@@ -356,7 +373,7 @@ export default function DuplicateFilesModal({
               </div>
             ) : groups.length === 0 ? (
               <div className="py-12 text-center text-xs" style={{ color: mutedColor }}>
-                {t('duplicateFinder.empty')}
+                {t(mode === 'similar' ? 'duplicateFinder.similarEmpty' : 'duplicateFinder.empty')}
               </div>
             ) : (
               <div className="flex flex-col gap-4">
@@ -366,7 +383,7 @@ export default function DuplicateFilesModal({
                 {groups.map((group, gi) => (
                   <div key={`${group.size}-${gi}`}>
                     <div className="text-[10px] mb-1.5" style={{ color: mutedColor }}>
-                      {formatMessage(t('duplicateFinder.groupLabel'), {
+                      {formatMessage(t(mode === 'similar' ? 'duplicateFinder.similarGroupLabel' : 'duplicateFinder.groupLabel'), {
                         count: group.files.length,
                         size: formatSize(group.size, false),
                       })}

@@ -35,7 +35,7 @@ export const SKIP_NATIVE_EXTS = new Set([
   'bin', 'db', 'sqlite', 'sqlite3', 'sql',
 ]);
 // 썸네일이 생성되므로 네이티브 아이콘 불필요한 이미지 확장자
-const THUMBNAIL_IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'ico', 'icns']);
+const THUMBNAIL_IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'ico', 'icns', 'tga', 'tif', 'tiff', 'exr', 'hdr', 'qoi']);
 
 /**
  * OS 네이티브 파일 아이콘 훅 (확장자별 캐시)

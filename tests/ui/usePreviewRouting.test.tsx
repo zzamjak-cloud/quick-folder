@@ -47,6 +47,8 @@ function createPreview(overrides: Partial<PreviewState> = {}): PreviewState {
     setModelPreviewPath: vi.fn(),
     hwpPreviewPath: null,
     setHwpPreviewPath: vi.fn(),
+    officePreviewPath: null,
+    setOfficePreviewPath: vi.fn(),
     closeAllPreviews: vi.fn(),
     isAnyPreviewOpen: false,
     ...overrides,
@@ -100,6 +102,21 @@ describe('usePreviewRouting', () => {
     });
     expect(objPreview.closeAllPreviews).toHaveBeenCalledOnce();
     expect(objPreview.setModelPreviewPath).toHaveBeenCalledWith('/tmp/model.obj');
+
+    const glbPreview = createPreview();
+    const glbHook = renderRouting(glbPreview);
+    act(() => {
+      glbHook.result.current.previewFile(entry({ name: 'unit.glb', path: '/tmp/unit.glb' }));
+    });
+    expect(glbPreview.setModelPreviewPath).toHaveBeenCalledWith('/tmp/unit.glb');
+
+    // 테스트 훅은 isMac=false — 오피스 문서는 자체 미리보기로 간다
+    const officePreview = createPreview();
+    const officeHook = renderRouting(officePreview);
+    act(() => {
+      officeHook.result.current.previewFile(entry({ name: 'table.xlsx', path: '/tmp/table.xlsx', file_type: 'document' }));
+    });
+    expect(officePreview.setOfficePreviewPath).toHaveBeenCalledWith('/tmp/table.xlsx');
   });
 
   test('openEntry는 폴더, 압축 파일, 동영상, JSON을 별도 경로로 라우팅한다', async () => {

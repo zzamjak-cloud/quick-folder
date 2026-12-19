@@ -4,6 +4,7 @@ import { TextPreviewModal } from './TextPreviewModal';
 import { JsonPreviewModalHost } from './JsonPreviewModalHost';
 import { MarkdownPreviewModalHost } from './MarkdownPreviewModalHost';
 import { HwpPreviewModalHost } from './HwpPreviewModalHost';
+import OfficePreviewModal from './OfficePreviewModal';
 import type { ThemeVars } from './types';
 import type { PreviewState } from './hooks/usePreview';
 import type { FileEntry } from '../../types';
@@ -88,6 +89,13 @@ export function PreviewModals({
         themeVars={themeVars}
         onClose={() => preview.setHwpPreviewPath(null)}
       />
+      {preview.officePreviewPath && (
+        <OfficePreviewModal
+          path={preview.officePreviewPath}
+          themeVars={themeVars}
+          onClose={() => preview.setOfficePreviewPath(null)}
+        />
+      )}
     </>
   );
 }

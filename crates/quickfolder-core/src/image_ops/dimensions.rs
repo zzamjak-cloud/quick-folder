@@ -19,7 +19,8 @@ pub async fn get_image_dimensions(
             .unwrap_or("")
             .to_lowercase();
         let supported = [
-            "jpg", "jpeg", "png", "gif", "webp", "bmp", "psd", "psb", "ico", "icns",
+            "jpg", "jpeg", "png", "gif", "webp", "bmp", "psd", "psb", "ico", "icns", "tga", "tif",
+            "tiff", "exr", "hdr", "qoi",
         ];
         if !supported.contains(&ext.as_str()) {
             return Ok(None);

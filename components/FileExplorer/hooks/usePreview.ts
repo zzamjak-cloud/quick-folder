@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { readTextFileWithTimeout, DEFAULT_READ_TEXT_TIMEOUT_MS } from '../../../utils/readTextFileWithTimeout';
 import { invokeTauriCommand as invoke } from '../../../utils/tauriInvoke';
+import { isRustDecodedImagePath } from '../../../utils/pathUtils';
 
 export interface PreviewState {
   // 비디오
@@ -47,6 +48,8 @@ export interface PreviewState {
   // HWP/HWPX 미리보기
   hwpPreviewPath: string | null;
   setHwpPreviewPath: (path: string | null) => void;
+  officePreviewPath: string | null;
+  setOfficePreviewPath: (path: string | null) => void;
   // 전체 닫기
   closeAllPreviews: () => void;
   // 미리보기 열려있는지 확인
@@ -99,6 +102,9 @@ export function usePreview(): PreviewState {
   // HWP/HWPX 미리보기
   const [hwpPreviewPath, setHwpPreviewPath] = useState<string | null>(null);
 
+  // 오피스 문서(xlsx·docx) 미리보기 — macOS는 Quick Look을 쓰므로 Windows에서만 열린다
+  const [officePreviewPath, setOfficePreviewPath] = useState<string | null>(null);
+
   const handlePreviewImage = useCallback(async (path: string, initialEdit = false, placeholderUrl?: string, cacheToken = '') => {
     if (initialEdit) setPreviewImageEditRequest(n => n + 1);
     const previewKey = `${path}|${cacheToken}`;
@@ -109,9 +115,10 @@ export function usePreview(): PreviewState {
     setPreviewImagePath(path);
     const isPsd = /\.(psd|psb)$/i.test(path);
     const isIcns = /\.icns$/i.test(path);
+    const isRustDecoded = isRustDecodedImagePath(path);
     // 그리드에 이미 떠 있는 썸네일을 즉시 placeholder로 표시 → '로딩중' 공백 제거(추가 페치 없음).
     // 선명본은 아래에서 비동기로 받아 교체. 일반 이미지는 원본을 곧바로 넣으므로 placeholder 불필요.
-    if (placeholderUrl && (isPsd || isIcns)) {
+    if (placeholderUrl && (isPsd || isIcns || isRustDecoded)) {
       setPreviewImageData(placeholderUrl);
       setPreviewLoading(false);
     } else {
@@ -129,9 +136,9 @@ export function usePreview(): PreviewState {
         if (cachePath) {
           setPreviewImageData(convertFileSrc(cachePath));
         }
-      } else if (isIcns) {
-        // ICNS: 브라우저 미지원 → Rust로 PNG 변환하여 미리보기
-        const b64 = await invoke<string | null>('get_file_thumbnail', { path, size: 512 });
+      } else if (isIcns || isRustDecoded) {
+        // ICNS·게임 텍스처(TGA/TIFF/EXR/HDR/QOI): 브라우저 미지원 → Rust로 PNG 변환하여 미리보기
+        const b64 = await invoke<string | null>('get_file_thumbnail', { path, size: isIcns ? 512 : 2048 });
         if (reqId !== imageLoadRequestRef.current) return;
         if (b64) {
           setPreviewImageData(`data:image/png;base64,${b64}`);
@@ -264,13 +271,14 @@ export function usePreview(): PreviewState {
     setCodePreviewPath(null);
     setModelPreviewPath(null);
     setHwpPreviewPath(null);
+    setOfficePreviewPath(null);
     // 진행 중 로드 무효화
     textLoadRequestRef.current++;
     jsonLoadRequestRef.current++;
     mdLoadRequestRef.current++;
   }, []);
 
-  const isAnyPreviewOpen = !!(previewImagePath || videoPlayerPath || previewTextPath || previewJsonPath || previewMdPath || codePreviewPath || modelPreviewPath || hwpPreviewPath);
+  const isAnyPreviewOpen = !!(previewImagePath || videoPlayerPath || previewTextPath || previewJsonPath || previewMdPath || codePreviewPath || modelPreviewPath || hwpPreviewPath || officePreviewPath);
 
   return {
     videoPlayerPath, setVideoPlayerPath,
@@ -287,6 +295,7 @@ export function usePreview(): PreviewState {
     codePreviewEditRequest, handleCodePreview,
     modelPreviewPath, setModelPreviewPath,
     hwpPreviewPath, setHwpPreviewPath,
+    officePreviewPath, setOfficePreviewPath,
     closeAllPreviews, isAnyPreviewOpen,
   };
 }

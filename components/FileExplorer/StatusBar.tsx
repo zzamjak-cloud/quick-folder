@@ -1,15 +1,19 @@
 import React, { memo } from 'react';
+import { GitBranch } from 'lucide-react';
 import { FileEntry } from '../../types';
 import { ThemeVars } from './types';
 import { formatSize } from './fileUtils';
+import { useGitBranch } from '../../utils/gitStatusStore';
 
 interface StatusBarProps {
   entries: FileEntry[];
   selectedPaths: string[];
   themeVars: ThemeVars | null;
+  currentPath: string;
 }
 
-export default memo(function StatusBar({ entries, selectedPaths, themeVars }: StatusBarProps) {
+export default memo(function StatusBar({ entries, selectedPaths, themeVars, currentPath }: StatusBarProps) {
+  const gitBranch = useGitBranch(currentPath);
   const totalCount = entries.length;
   const selectedCount = selectedPaths.length;
 
@@ -36,6 +40,12 @@ export default memo(function StatusBar({ entries, selectedPaths, themeVars }: St
         {fileCount > 0 && folderCount > 0 && ', '}
         {folderCount > 0 && `폴더 ${folderCount}개`}
         {totalCount === 0 && '항목 없음'}
+        {gitBranch && (
+          <span className="inline-flex items-center gap-0.5 ml-2 align-middle" title={`Git: ${gitBranch}`}>
+            <GitBranch size={10} />
+            <span className="truncate max-w-[160px]">{gitBranch}</span>
+          </span>
+        )}
       </span>
 
       {/* 중앙: 선택 정보 */}
