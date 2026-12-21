@@ -19,8 +19,10 @@ export const MCP_CHANGED_EVENT = 'qf:mcp-changed';
  */
 export function isUnderRoot(path: string, roots: string[]): boolean {
   if (roots.length === 0) return false;
-  // Windows 는 대소문자를 구분하지 않고 구분자도 섞여 들어온다
-  const normalize = (value: string) => value.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+  // Windows 는 대소문자를 구분하지 않고 구분자도 섞여 들어온다.
+  // macOS 는 한글 경로를 NFD 로 돌려주므로 NFC 로 맞추지 않으면 같은 폴더가 다르게 비교된다
+  const normalize = (value: string) =>
+    value.normalize('NFC').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
   const target = normalize(path);
   return roots.some(root => {
     const base = normalize(root);

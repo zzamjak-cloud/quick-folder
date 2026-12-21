@@ -45,7 +45,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::error::{AppError, Result};
-use crate::mcp_setup::{ROOTS_ENV, SERVER_NAME};
+use crate::mcp_setup::{ROOTS_ENV, ROOTS_PINNED_ENV, SERVER_NAME};
 use crate::path_guard;
 
 /// 앱이 띄울 수 있는 에이전트
@@ -317,7 +317,7 @@ fn claude_mcp_config(qf_mcp: &Path, target: &Path) -> Result<String> {
             SERVER_NAME: {
                 "command": qf_mcp.to_string_lossy(),
                 "args": [],
-                "env": { ROOTS_ENV: narrowed_roots(target)? },
+                "env": { ROOTS_ENV: narrowed_roots(target)?, ROOTS_PINNED_ENV: "1" },
             }
         }
     });
@@ -336,7 +336,7 @@ fn gemini_settings(qf_mcp: &Path, target: &Path) -> Result<String> {
             SERVER_NAME: {
                 "command": qf_mcp.to_string_lossy(),
                 "args": [],
-                "env": { ROOTS_ENV: narrowed_roots(target)? },
+                "env": { ROOTS_ENV: narrowed_roots(target)?, ROOTS_PINNED_ENV: "1" },
             }
         },
         // 사용자가 등록해 둔 다른 MCP 서버는 붙이지 않는다
@@ -444,6 +444,8 @@ fn build_args(
                 ROOTS_ENV,
                 toml_literal(&narrowed_roots(target)?)?
             ),
+            "-c".to_string(),
+            format!("mcp_servers.{}.env.{}='1'", SERVER_NAME, ROOTS_PINNED_ENV),
         ]),
 
         "gemini-cli" => Ok(vec![

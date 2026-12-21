@@ -39,7 +39,7 @@ export const itSettingsTranslations = {
   'mcp.clients.title': 'Client IA',
   'mcp.state.outdated': 'Il percorso registrato è diverso da questa app — serve un aggiornamento',
   'mcp.state.rootsMismatch': "Le cartelle consentite differiscono dal file di configurazione — aggiorna per dare accesso alle nuove",
-  'mcp.rootsSynced': "Modifica delle cartelle applicata ai client registrati. Riavvia il client IA.",
+  'mcp.rootsSynced': "Modifica delle cartelle applicata ai client registrati.",
   'mcp.rootsEmptyKept': "Nessuna cartella consentita: la configurazione mantiene l'elenco precedente. Annulla la registrazione per bloccare l'accesso.",
   'mcp.action.register': 'Registra',
   'mcp.action.reregister': 'Registra di nuovo',

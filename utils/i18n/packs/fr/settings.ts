@@ -39,7 +39,7 @@ export const frSettingsTranslations = {
   'mcp.clients.title': 'Clients IA',
   'mcp.state.outdated': 'Le chemin enregistré diffère de cette application — mise à jour nécessaire',
   'mcp.state.rootsMismatch': "Les dossiers autorisés diffèrent du fichier de configuration — mettez à jour pour donner accès aux nouveaux",
-  'mcp.rootsSynced': "Changement de dossiers appliqué aux clients enregistrés. Redémarrez votre client IA.",
+  'mcp.rootsSynced': "Changement de dossiers appliqué aux clients enregistrés.",
   'mcp.rootsEmptyKept': "Aucun dossier autorisé : la configuration garde la liste précédente. Désinscrivez pour bloquer l'accès.",
   'mcp.action.register': 'Enregistrer',
   'mcp.action.reregister': 'Réenregistrer',

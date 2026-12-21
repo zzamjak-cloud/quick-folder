@@ -1499,7 +1499,8 @@ impl QuickFolderServer {
     router = self.tool_router,
     name = "quickfolder",
     instructions = "QuickFolder의 파일·이미지 기능을 제공한다. \
-접근은 서버 실행 시 QF_MCP_ROOTS로 허용한 디렉토리로 제한되며, 그 밖의 경로는 거부된다. \
+접근은 QF_MCP_ROOTS로 허용한 디렉토리로 제한되며, 그 밖의 경로는 거부된다. \
+앱 설정에서 허용 폴더를 바꾸면 재시작 없이 반영된다. \
 허용 루트는 qf_info로 확인할 수 있다. \
 이미지 연산(qf_image_batch)은 원본을 남기고 접미사가 붙은 새 파일을 만든다(예: a.png → a_pixel.png). \
 qf_file_ops와 qf_delete는 파괴적이라 confirm=true 없이는 실행되지 않고 계획만 돌려준다. \
@@ -1513,7 +1514,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     set_heavy_op_limit(default_jobs());
 
     let app_paths = AppPaths::from_bundle_identifier(BUNDLE_IDENTIFIER)?;
-    let roots = Roots::from_env(ROOTS_ENV);
+    let roots = Roots::from_env(ROOTS_ENV, quickfolder_core::mcp_setup::ROOTS_PINNED_ENV);
     if roots.is_empty() {
         // stdout은 MCP 프로토콜 전용이므로 경고는 stderr로만 낸다.
         eprintln!(

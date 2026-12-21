@@ -19,6 +19,9 @@ use crate::error::{AppError, Result};
 pub const SERVER_NAME: &str = "quickfolder";
 /// 허용 루트를 전달하는 환경변수
 pub const ROOTS_ENV: &str = "QF_MCP_ROOTS";
+/// 값이 있으면 `qf-mcp` 가 시작할 때 받은 루트를 끝까지 고정한다.
+/// 우클릭 요청처럼 폴더 하나로 좁혀 띄운 서버가 설정 변경을 따라 넓어지지 않게 한다.
+pub const ROOTS_PINNED_ENV: &str = "QF_MCP_ROOTS_PINNED";
 
 /// 설정 파일 형식
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize)]
@@ -276,6 +279,13 @@ fn read_entry(format: ConfigFormat, path: &Path) -> Result<Option<Entry>> {
             }))
         }
     }
+}
+
+/// 설정 파일에 지금 적혀 있는 허용 루트 값. 우리 항목이 없으면 `None`.
+///
+/// 실행 중인 `qf-mcp` 가 허용 폴더 변경을 재시작 없이 따라가려고 읽는다.
+pub fn registered_roots_at(path: &Path, format: ConfigFormat) -> Result<Option<String>> {
+    Ok(read_entry(format, path)?.map(|entry| entry.roots.unwrap_or_default()))
 }
 
 // ───────────────────────── 등록 / 해제 ─────────────────────────

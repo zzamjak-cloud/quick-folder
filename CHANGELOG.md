@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.27.93] - 2026-12-21
+
+### Changed
+- 설정에서 허용 폴더를 추가·제거하면 이미 실행 중인 AI 에이전트의 MCP 서버에도 재시작 없이 바로 반영된다 (우클릭 요청으로 띄운 서버는 그 폴더 하나로 고정 유지)
+
+### Fixed
+- 한글 이름이 든 폴더를 허용 폴더로 추가해도 우클릭 메뉴에 "AI Agent 요청하기"가 뜨지 않던 문제 (NFC·NFD 비교 불일치)
+
 ## [1.27.92] - 2026-12-20
 
 ### Added

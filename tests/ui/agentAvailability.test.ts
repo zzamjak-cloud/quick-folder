@@ -27,4 +27,9 @@ describe('isUnderRoot — 우클릭 메뉴 노출 판단', () => {
   test('루트 밖은 거부한다', () => {
     expect(isUnderRoot('C:/Windows/System32', ['C:/Pictures', 'C:/Downloads'])).toBe(false);
   });
+
+  test('한글 경로는 NFC·NFD 가 섞여도 같은 폴더로 본다', () => {
+    const root = `/Users/me/${'내 드라이브'.normalize('NFD')}/프로젝트`;
+    expect(isUnderRoot('/Users/me/내 드라이브/프로젝트/문서'.normalize('NFC'), [root])).toBe(true);
+  });
 });

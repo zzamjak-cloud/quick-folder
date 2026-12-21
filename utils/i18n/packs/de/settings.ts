@@ -39,7 +39,7 @@ export const deSettingsTranslations = {
   'mcp.clients.title': 'KI-Clients',
   'mcp.state.outdated': 'Registrierter Pfad weicht von dieser App ab – Aktualisierung nötig',
   'mcp.state.rootsMismatch': "Erlaubte Ordner weichen von der Konfiguration ab – aktualisieren, um Zugriff auf neue Ordner zu geben",
-  'mcp.rootsSynced': "Ordneränderung auf registrierte Clients angewendet. Starte deinen KI-Client neu.",
+  'mcp.rootsSynced': "Ordneränderung auf registrierte Clients angewendet.",
   'mcp.rootsEmptyKept': "Keine erlaubten Ordner mehr – die Konfiguration behält die vorherige Liste. Zum Sperren die Registrierung aufheben.",
   'mcp.action.register': 'Registrieren',
   'mcp.action.reregister': 'Neu registrieren',

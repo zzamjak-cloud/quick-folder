@@ -39,7 +39,7 @@ export const ptSettingsTranslations = {
   'mcp.clients.title': 'Clientes de IA',
   'mcp.state.outdated': 'O caminho registrado difere deste aplicativo — precisa ser atualizado',
   'mcp.state.rootsMismatch': "As pastas permitidas diferem do arquivo de configuração — atualize para dar acesso às novas",
-  'mcp.rootsSynced': "Alteração de pastas aplicada aos clientes registrados. Reinicie seu cliente de IA.",
+  'mcp.rootsSynced': "Alteração de pastas aplicada aos clientes registrados.",
   'mcp.rootsEmptyKept': "Nenhuma pasta permitida; a configuração mantém a lista anterior. Cancele o registro para bloquear o acesso.",
   'mcp.action.register': 'Registrar',
   'mcp.action.reregister': 'Registrar novamente',
